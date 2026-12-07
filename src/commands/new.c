@@ -2,7 +2,7 @@
 #include "colors.h"
 #include "command.h"
 #include "dgc/string.h"
-#include "templates.h"
+#include "project_generator.h"
 #include "utils.h"
 #include <getopt.h>
 #include <stdio.h>

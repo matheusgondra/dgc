@@ -17,6 +17,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Build the reusable project-generation logic as a library.
 add_library(${PROJECT_NAME}_core STATIC
+    src/project_generator.c
     src/templates.c
     src/command.c
     src/commands/new.c
