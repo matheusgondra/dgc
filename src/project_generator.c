@@ -51,7 +51,7 @@ static string_t path_join(const string_t *dir, const string_t *file) {
     return STRING_EMPTY;
   }
 
-  string_t result = string_from_n(buffer, total_len);
+  string_t result = string_from_n(buffer, (uint32_t)total_len);
   free(buffer);
 
   return result;

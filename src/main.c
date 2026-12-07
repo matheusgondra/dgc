@@ -58,7 +58,9 @@ int main(int argc, char *argv[]) {
   optind = 1;
   opterr = 0;
   int opt = -1;
-  while ((opt = getopt_long(argc, argv, "+hv", long_opts, nullptr)) != -1) {
+
+  opt = getopt_long(argc, argv, "+hv", long_opts, nullptr);
+  if (opt != -1) {
     switch (opt) {
     case 'h':
       print_help();
