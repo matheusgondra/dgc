@@ -15,7 +15,7 @@ O `dgc` é uma ferramenta de linha de comando (CLI) moderna e leve escrita em **
 
 ## Funcionalidades Futuras
 
-- [ ] Opção para gerar um projeto sem a API de strings `string_t`.
+- [x] Opção para gerar um projeto sem a API de strings `string_t`.
 - [ ] Opção para gerar um projeto com uma API de servidor HTTP.
 - [ ] Compilar projetos usando o `dgc`.
 - [ ] Adicionar dependências do vcpkg usando o `dgc`.
@@ -34,23 +34,26 @@ Certifique-se de ter as seguintes ferramentas instaladas no seu sistema:
 ```bash
 git clone https://github.com/matheusgondra/dgc.git
 cd dgc
-cmake --preset default
+cmake --preset gcc
 ```
 
 ### 2. Compilar o Binário
 ```bash
-cmake --build --preset default
+cmake --build --preset gcc
 ```
 
 ### Presets CMake Disponíveis
 
-O projeto fornece presets para a configuração padrão e para compilações explícitas com GCC ou Clang:
+O projeto fornece presets Debug e Release para GCC e Clang. O preset `base` é oculto e compartilha as configurações comuns; use um dos seguintes presets:
 
-| Preset | Compilador | Comando de configuração | Comando de compilação |
-| --- | --- | --- | --- |
-| `default` | GCC | `cmake --preset default` | `cmake --build --preset default` |
-| `gcc` | GCC | `cmake --preset gcc` | `cmake --build --preset gcc` |
-| `clang` | Clang | `cmake --preset clang` | `cmake --build --preset clang` |
+| Preset | Compilador | Tipo de build | Comando de configuração | Comando de compilação |
+| --- | --- | --- | --- | --- |
+| `gcc` | GCC | Debug | `cmake --preset gcc` | `cmake --build --preset gcc` |
+| `gcc-release` | GCC | Release | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
+| `clang` | Clang | Debug | `cmake --preset clang` | `cmake --build --preset clang` |
+| `clang-release` | Clang | Release | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
+
+Os builds Debug usam `build/`; os builds Release usam `build/release/`.
 
 ### 3. Instalar Globalmente (Opcional)
 Para disponibilizar o `dgc` globalmente no `PATH` do seu sistema:
@@ -75,6 +78,7 @@ dgc new meu_projeto_c23
 
 ### Opções do Comando `new`
 - `-f`, `--force`: Permite usar um diretório de projeto já existente.
+- `--string`: Inclui a API de strings `string_t` (por padrão, os projetos são gerados sem ela).
 - `-h`, `--help`: Exibe a mensagem de ajuda do comando `new` e sai.
 
 ### Opções Globais

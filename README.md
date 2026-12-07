@@ -15,7 +15,7 @@
 
 ## Planned Features
 
-- [ ] Option to generate a project without the `string_t` string API.
+- [x] Option to generate a project without the `string_t` string API.
 - [ ] Option to generate a project with an HTTP server API.
 - [ ] Build projects using `dgc`.
 - [ ] Add vcpkg dependencies using `dgc`.
@@ -34,23 +34,26 @@ Make sure you have the following tools installed on your system:
 ```bash
 git clone https://github.com/matheusgondra/dgc.git
 cd dgc
-cmake --preset default
+cmake --preset gcc
 ```
 
 ### 2. Build the Binary
 ```bash
-cmake --build --preset default
+cmake --build --preset gcc
 ```
 
 ### Available CMake Presets
 
-The project provides presets for the default configuration and explicit GCC or Clang builds:
+The project provides Debug and Release presets for GCC and Clang. The `base` preset is hidden and shares common settings; use one of the following presets:
 
-| Preset | Compiler | Configure command | Build command |
-| --- | --- | --- | --- |
-| `default` | GCC | `cmake --preset default` | `cmake --build --preset default` |
-| `gcc` | GCC | `cmake --preset gcc` | `cmake --build --preset gcc` |
-| `clang` | Clang | `cmake --preset clang` | `cmake --build --preset clang` |
+| Preset | Compiler | Build type | Configure command | Build command |
+| --- | --- | --- | --- | --- |
+| `gcc` | GCC | Debug | `cmake --preset gcc` | `cmake --build --preset gcc` |
+| `gcc-release` | GCC | Release | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
+| `clang` | Clang | Debug | `cmake --preset clang` | `cmake --build --preset clang` |
+| `clang-release` | Clang | Release | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
+
+Debug builds use `build/`; Release builds use `build/release/`.
 
 ### 3. Install Globally (Optional)
 To make `dgc` available globally in your system's `PATH`:
@@ -75,6 +78,7 @@ dgc new my_awesome_project
 
 ### `new` Command Options
 - `-f`, `--force`: Allow an existing project directory.
+- `--string`: Include the `string_t` string API (projects are generated without it by default).
 - `-h`, `--help`: Display help for the `new` command and exit.
 
 ### Global Options
