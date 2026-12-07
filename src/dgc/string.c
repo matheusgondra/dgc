@@ -37,6 +37,15 @@ string_t string_from_n(const char *chars, uint32_t length) {
     return STRING_EMPTY;
   }
 
+  size_t chars_length = strlen(chars);
+  if (chars_length == 0 || length > UINT32_MAX) {
+    return STRING_EMPTY;
+  }
+
+  if (length > chars_length) {
+    length = (uint32_t)chars_length;
+  }
+
   char *buffer = malloc(length + 1);
   if (!buffer) {
     return STRING_EMPTY;

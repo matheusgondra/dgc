@@ -53,6 +53,7 @@ foreach(target IN ITEMS ${PROJECT_NAME}_core ${PROJECT_NAME})
     target_compile_options(${target} PRIVATE
         -Wall
         -Wextra
+        -Wsign-conversion
         -Werror
     )
 endforeach()
@@ -109,6 +110,17 @@ target_include_directories(dgc_tests PRIVATE
 target_link_libraries(dgc_tests PRIVATE
     ${PROJECT_NAME}_core
     unity
+)
+
+target_compile_options(dgc_tests PRIVATE
+    -Wall
+    -Wextra
+    -Wsign-conversion
+    -Werror
+    -fsanitize=address,undefined
+)
+target_link_options(dgc_tests PRIVATE
+    -fsanitize=address,undefined
 )
 
 add_test(
