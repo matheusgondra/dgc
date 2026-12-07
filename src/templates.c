@@ -1,113 +1,80 @@
 #include "templates.h"
-#include "colors.h"
-#include "dgc/string.h"
-#include "utils.h"
-#include <errno.h>
-#include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-
-#include <direct.h>
-
-#define create_dir(path) _mkdir(path)
-
-#else
-
-#include <sys/stat.h>
-
-#define create_dir(path) mkdir(path, 0755)
-
-#endif
-
-typedef struct {
-  const char *relative_path;
-  const char *content;
-} TemplateFile;
-
-static const char cmake_lists_template[] = {
+static const char template_cmake_lists[] = {
 #embed "templates/cmake-lists.template"
     , 0};
 
-static const char cmake_presets_template[] = {
+static const char template_cmake_presets[] = {
 #embed "templates/cmake-presets.template"
     , 0};
 
-static const char vcpkg_template[] = {
+static const char template_vcpkg[] = {
 #embed "templates/vcpkg.template"
     , 0};
 
-static const char String_h_template[] = {
+static const char template_string_header[] = {
 #embed "../include/dgc/string.h"
     , 0};
 
-static const char String_c_template[] = {
+static const char template_string_source[] = {
 #embed "./dgc/string.c"
     , 0};
 
-static const char main_c_template[] = {
+static const char template_main_source[] = {
 #embed "templates/main-c.template"
     , 0};
 
-static const char gitignore_template[] = {
+static const char template_main_without_string[] = {
+#embed "templates/main-c-no-string.template"
+    , 0};
+
+static const char template_gitignore[] = {
 #embed "templates/gitignore.template"
     , 0};
 
-static const char readme_template[] = {
+static const char template_readme[] = {
 #embed "templates/readme.template"
     , 0};
 
-[[nodiscard]]
-static string_t path_join(const string_t *dir, const string_t *file) {
-  const char *dir_str = string_to_cstr(dir);
-  const char *file_str = string_to_cstr(file);
+typedef struct {
+  ProjectTemplate id;
+  const char *content;
+} EmbeddedTemplate;
 
-  int needed = snprintf(nullptr, 0, "%s/%s", dir_str, file_str);
-  if (needed <= 0 || (uintmax_t)needed > UINT32_MAX) {
-    fprintf(stderr, "Error: Invalid or too long path for \"%s/%s\"\n", dir_str,
-            file_str);
-    return STRING_EMPTY;
+static const EmbeddedTemplate template_catalog[] = {
+    {PROJECT_TEMPLATE_VCPKG, template_vcpkg},
+    {PROJECT_TEMPLATE_CMAKE_LISTS, template_cmake_lists},
+    {PROJECT_TEMPLATE_CMAKE_PRESETS, template_cmake_presets},
+    {PROJECT_TEMPLATE_STRING_HEADER, template_string_header},
+    {PROJECT_TEMPLATE_STRING_SOURCE, template_string_source},
+    {PROJECT_TEMPLATE_MAIN_WITH_STRING, template_main_source},
+    {PROJECT_TEMPLATE_MAIN_WITHOUT_STRING, template_main_without_string},
+    {PROJECT_TEMPLATE_GITIGNORE, template_gitignore},
+    {PROJECT_TEMPLATE_README, template_readme}};
+static const size_t template_catalog_size =
+    sizeof(template_catalog) / sizeof(template_catalog[0]);
+
+static const char *find_template(ProjectTemplate id) {
+  for (size_t i = 0; i < template_catalog_size; ++i) {
+    if (template_catalog[i].id == id) {
+      return template_catalog[i].content;
+    }
   }
 
-  size_t total_len = (size_t)needed;
-  char *buffer = (char *)malloc(total_len + 1);
-  if (!buffer) {
-    return STRING_EMPTY;
-  }
-
-  int written = snprintf(buffer, total_len + 1, "%s/%s", dir_str, file_str);
-  if (written < 0 || (size_t)written != total_len) {
-    free(buffer);
-    return STRING_EMPTY;
-  }
-
-  string_t result = string_from_n(buffer, (size_t)total_len);
-  free(buffer);
-
-  return result;
-}
-
-static bool ensure_dir(const string_t *path, bool allow_existing) {
-  const char *path_str = string_to_cstr(path);
-  if (create_dir(path_str) == 0) {
-    return true;
-  }
-
-  if (allow_existing && errno == EEXIST) {
-    return true;
-  }
-
-  perror("Failed to create directory");
-
-  return false;
+  return nullptr;
 }
 
 [[nodiscard]]
-static bool write_processed_template(const string_t *out_path,
-                                     const char *content,
-                                     const string_t *project_name) {
+bool write_template_file(const string_t *out_path, ProjectTemplate template_id,
+                         const string_t *project_name, bool with_string_api) {
+  const char *content = find_template(template_id);
+  if (!content) {
+    fprintf(stderr, "Error: Unknown project template.\n");
+    return false;
+  }
+
   const char *out_path_cstr = string_to_cstr(out_path);
 
   FILE *file = fopen(out_path_cstr, "w");
@@ -116,15 +83,20 @@ static bool write_processed_template(const string_t *out_path,
     return false;
   }
 
-  const char *cursor = content ? content : "";
+  const char *cursor = content;
   const char *token = "$NAME$";
+  const char *string_source_token = "$STRING_SOURCE$";
   size_t token_len = strlen(token);
+  size_t string_source_token_len = strlen(string_source_token);
   const char *project_name_cstr = string_to_cstr(project_name);
+  const char *string_source =
+      with_string_api ? "    src/dgc/string.c\n" : "";
 
   int result = 0;
 
   while (*cursor != '\0') {
-    if (strncmp(cursor, token, token_len) == 0) {
+    bool match = strncmp(cursor, token, token_len) == 0;
+    if (match) {
       result = fputs(project_name_cstr, file);
       if (result == EOF) {
         fclose(file);
@@ -132,6 +104,15 @@ static bool write_processed_template(const string_t *out_path,
       }
 
       cursor += token_len;
+    } else if (strncmp(cursor, string_source_token,
+                       string_source_token_len) == 0) {
+      result = fputs(string_source, file);
+      if (result == EOF) {
+        fclose(file);
+        return false;
+      }
+
+      cursor += string_source_token_len;
     } else {
       result = fputc(*cursor, file);
       if (result == EOF) {
@@ -147,84 +128,6 @@ static bool write_processed_template(const string_t *out_path,
   if (result != 0) {
     return false;
   }
-
-  return true;
-}
-
-[[nodiscard]]
-bool generate_project(const string_t *project_name, bool force) {
-  if (string_is_empty(project_name)) {
-    fprintf(stderr, "Error: Project name cannot be empty.\n");
-    return false;
-  }
-
-  const char *project_name_cstr = string_to_cstr(project_name);
-
-  println("");
-  println(BOLD("🚀 Generating C23 project: %s"), project_name_cstr);
-  println("");
-
-  if (!ensure_dir(project_name, force)) {
-    return false;
-  }
-
-  string_t subdirs[] = {string_from("include"), string_from("include/dgc"),
-                        string_from("src"), string_from("src/dgc")};
-  const size_t subdir_count = sizeof(subdirs) / sizeof(subdirs[0]);
-
-  for (size_t i = 0; i < subdir_count; ++i) {
-    string_t full_subdir = path_join(project_name, &subdirs[i]);
-    bool subdir_result = ensure_dir(&full_subdir, force);
-    string_free(&full_subdir);
-
-    if (!subdir_result) {
-      return false;
-    }
-  }
-
-  for (size_t i = 0; i < subdir_count; ++i) {
-    string_free(&subdirs[i]);
-  }
-
-  const TemplateFile files[] = {{"vcpkg.json", vcpkg_template},
-                                {"CMakeLists.txt", cmake_lists_template},
-                                {"CMakePresets.json", cmake_presets_template},
-                                {"include/dgc/string.h", String_h_template},
-                                {"src/dgc/string.c", String_c_template},
-                                {"src/main.c", main_c_template},
-                                {".gitignore", gitignore_template},
-                                {"README.md", readme_template}};
-  const size_t file_count = sizeof(files) / sizeof(files[0]);
-
-  for (size_t i = 0; i < file_count; ++i) {
-    TemplateFile file = files[i];
-    string_t relative_path = string_from(file.relative_path);
-
-    string_t full_file = path_join(project_name, &relative_path);
-    bool write_result =
-        write_processed_template(&full_file, file.content, project_name);
-
-    string_free(&full_file);
-    string_free(&relative_path);
-
-    if (!write_result) {
-      return false;
-    }
-  }
-
-  println("  " COLORIZE(COLOR_CYAN, "📂 %s"), project_name_cstr);
-  for (size_t i = 0; i < file_count; ++i) {
-    const char *branch = i + 1 == file_count ? "└──" : "├──";
-    println("  %s %s", branch, files[i].relative_path);
-  }
-
-  println("");
-  println(COLORIZE(COLOR_GREEN, "✨ Project successfully created!"));
-  println("👉 Next steps:");
-  println("   cd %s", project_name_cstr);
-  println("   cmake --preset default");
-  println("   cmake --build --preset default");
-  println("");
 
   return true;
 }
