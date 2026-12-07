@@ -13,6 +13,13 @@
 - **vcpkg Integration**: Ready for dependency management using manifest mode (`vcpkg.json`).
 - **Clean UI**: Terminal outputs styled with ANSI colors and a clean directory tree preview.
 
+## Planned Features
+
+- [ ] Option to generate a project without the `string_t` string API.
+- [ ] Option to generate a project with an HTTP server API.
+- [ ] Build projects using `dgc`.
+- [ ] Add vcpkg dependencies using `dgc`.
+
 ## Prerequisites
 
 Make sure you have the following tools installed on your system:

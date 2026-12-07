@@ -13,6 +13,13 @@ O `dgc` é uma ferramenta de linha de comando (CLI) moderna e leve escrita em **
 - **Integração com vcpkg**: Preparado para gerenciamento de dependências usando o modo manifesto (`vcpkg.json`).
 - **Interface Visual Limpa**: Saídas no terminal estilizadas com cores ANSI e uma visualização em árvore da estrutura criada.
 
+## Funcionalidades Futuras
+
+- [ ] Opção para gerar um projeto sem a API de strings `string_t`.
+- [ ] Opção para gerar um projeto com uma API de servidor HTTP.
+- [ ] Compilar projetos usando o `dgc`.
+- [ ] Adicionar dependências do vcpkg usando o `dgc`.
+
 ## Pré-requisitos
 
 Certifique-se de ter as seguintes ferramentas instaladas no seu sistema:
