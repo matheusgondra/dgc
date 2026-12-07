@@ -91,6 +91,7 @@ enable_testing()
 add_executable(dgc_tests
     tests/main.c
     tests/test_cli.c
+    tests/test_string.c
 )
 
 target_compile_features(dgc_tests PRIVATE c_std_23)

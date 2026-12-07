@@ -9,6 +9,7 @@ int main(void) {
   UNITY_BEGIN();
 
   run_cli_tests();
+  run_string_tests();
 
   return UNITY_END();
 }
