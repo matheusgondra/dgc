@@ -1,146 +1,133 @@
 #include "templates.h"
-#include "colors.h"
-#include <errno.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-
-#include <direct.h>
-
-#define create_dir(path) _mkdir(path)
-
-#else
-
-#include <sys/stat.h>
-
-#define create_dir(path) mkdir(path, 0755)
-
-#endif
-
-static const char cmake_lists_template[] = {
+static const char template_cmake_lists[] = {
 #embed "templates/cmake-lists.template"
     , 0};
 
-static const char cmake_presets_template[] = {
+static const char template_cmake_presets[] = {
 #embed "templates/cmake-presets.template"
     , 0};
 
-static const char vcpkg_template[] = {
+static const char template_vcpkg[] = {
 #embed "templates/vcpkg.template"
     , 0};
 
-static const char library_h_template[] = {
-#embed "templates/library-h.template"
+static const char template_string_header[] = {
+#embed "../include/dgc/string.h"
     , 0};
 
-static const char library_c_template[] = {
-#embed "templates/library-c.template"
+static const char template_string_source[] = {
+#embed "./dgc/string.c"
     , 0};
 
-static const char main_c_template[] = {
+static const char template_main_source[] = {
 #embed "templates/main-c.template"
     , 0};
 
-static const char gitignore_template[] = {
+static const char template_main_without_string[] = {
+#embed "templates/main-c-no-string.template"
+    , 0};
+
+static const char template_gitignore[] = {
 #embed "templates/gitignore.template"
     , 0};
 
-static const char readme_template[] = {
+static const char template_readme[] = {
 #embed "templates/readme.template"
     , 0};
 
-static void write_processed_template(const char *path, const char *content,
-                                     const char *project_name) {
-  FILE *file = fopen(path, "w");
+typedef struct {
+  ProjectTemplate id;
+  const char *content;
+} EmbeddedTemplate;
+
+static const EmbeddedTemplate template_catalog[] = {
+    {PROJECT_TEMPLATE_VCPKG, template_vcpkg},
+    {PROJECT_TEMPLATE_CMAKE_LISTS, template_cmake_lists},
+    {PROJECT_TEMPLATE_CMAKE_PRESETS, template_cmake_presets},
+    {PROJECT_TEMPLATE_STRING_HEADER, template_string_header},
+    {PROJECT_TEMPLATE_STRING_SOURCE, template_string_source},
+    {PROJECT_TEMPLATE_MAIN_WITH_STRING, template_main_source},
+    {PROJECT_TEMPLATE_MAIN_WITHOUT_STRING, template_main_without_string},
+    {PROJECT_TEMPLATE_GITIGNORE, template_gitignore},
+    {PROJECT_TEMPLATE_README, template_readme}};
+static const size_t template_catalog_size =
+    sizeof(template_catalog) / sizeof(template_catalog[0]);
+
+static const char *find_template(ProjectTemplate id) {
+  for (size_t i = 0; i < template_catalog_size; ++i) {
+    if (template_catalog[i].id == id) {
+      return template_catalog[i].content;
+    }
+  }
+
+  return nullptr;
+}
+
+[[nodiscard]]
+bool write_template_file(const string_t *out_path, ProjectTemplate template_id,
+                         const string_t *project_name, bool with_string_api) {
+  const char *content = find_template(template_id);
+  if (!content) {
+    fprintf(stderr, "Error: Unknown project template.\n");
+    return false;
+  }
+
+  const char *out_path_cstr = string_to_cstr(out_path);
+
+  FILE *file = fopen(out_path_cstr, "w");
   if (!file) {
-    fprintf(stderr, "Failed to create file: %s\n", path);
-    return;
+    fprintf(stderr, "Failed to create file: %s\n", out_path_cstr);
+    return false;
   }
 
   const char *cursor = content;
   const char *token = "$NAME$";
+  const char *string_source_token = "$STRING_SOURCE$";
   size_t token_len = strlen(token);
+  size_t string_source_token_len = strlen(string_source_token);
+  const char *project_name_cstr = string_to_cstr(project_name);
+  const char *string_source =
+      with_string_api ? "    src/dgc/string.c\n" : "";
+
+  int result = 0;
 
   while (*cursor != '\0') {
-    if (strncmp(cursor, token, token_len) == 0) {
-      fputs(project_name, file);
+    bool match = strncmp(cursor, token, token_len) == 0;
+    if (match) {
+      result = fputs(project_name_cstr, file);
+      if (result == EOF) {
+        fclose(file);
+        return false;
+      }
+
       cursor += token_len;
+    } else if (strncmp(cursor, string_source_token,
+                       string_source_token_len) == 0) {
+      result = fputs(string_source, file);
+      if (result == EOF) {
+        fclose(file);
+        return false;
+      }
+
+      cursor += string_source_token_len;
     } else {
-      fputc(*cursor, file);
+      result = fputc(*cursor, file);
+      if (result == EOF) {
+        fclose(file);
+        return false;
+      }
+
       cursor++;
     }
   }
 
-  fclose(file);
-}
-
-[[nodiscard]] bool generate_project(const char *project_name) {
-  char path_buffer[512];
-
-  printf("\n" COLOR_BOLD "🚀 Generating C23 project: %s" COLOR_RESET "\n\n",
-         project_name);
-
-  if (create_dir(project_name) != 0 && errno != EEXIST) {
-    perror("Failed to create project directory");
+  result = fclose(file);
+  if (result != 0) {
     return false;
   }
-
-  create_dir(
-      snprintf(path_buffer, sizeof(path_buffer), "%s/include", project_name) > 0
-          ? path_buffer
-          : "");
-  create_dir(
-      snprintf(path_buffer, sizeof(path_buffer), "%s/src", project_name) > 0
-          ? path_buffer
-          : "");
-  create_dir(
-      snprintf(path_buffer, sizeof(path_buffer), "%s/.vscode", project_name) > 0
-          ? path_buffer
-          : "");
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/vcpkg.json", project_name);
-  write_processed_template(path_buffer, vcpkg_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/CMakeLists.txt", project_name);
-  write_processed_template(path_buffer, cmake_lists_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/CMakePresets.json",
-           project_name);
-  write_processed_template(path_buffer, cmake_presets_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/.gitignore", project_name);
-  write_processed_template(path_buffer, gitignore_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/README.md", project_name);
-  write_processed_template(path_buffer, readme_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/include/library.h",
-           project_name);
-  write_processed_template(path_buffer, library_h_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/src/library.c", project_name);
-  write_processed_template(path_buffer, library_c_template, project_name);
-
-  snprintf(path_buffer, sizeof(path_buffer), "%s/src/main.c", project_name);
-  write_processed_template(path_buffer, main_c_template, project_name);
-
-  printf("  " COLOR_CYAN "📂 %s/" COLOR_RESET "\n", project_name);
-  printf("  ├── " COLOR_CYAN "include/" COLOR_RESET "library.h\n");
-  printf("  ├── " COLOR_CYAN "src/" COLOR_RESET "library.c\n");
-  printf("  ├── " COLOR_CYAN "src/" COLOR_RESET "main.c\n");
-  printf("  ├── CMakeLists.txt\n");
-  printf("  ├── CMakePresets.json\n");
-  printf("  ├── vcpkg.json\n");
-  printf("  ├── .gitignore\n");
-  printf("  └── README.md\n");
-
-  printf("\n" COLOR_GREEN "✨ Project successfully created!" COLOR_RESET "\n");
-  printf("👉 Next steps:\n");
-  printf("   cd %s\n", project_name);
-  printf("   cmake --preset default\n");
-  printf("   cmake --build --preset default\n\n");
 
   return true;
 }
