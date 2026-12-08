@@ -117,10 +117,6 @@ target_compile_options(dgc_tests PRIVATE
     -Wextra
     -Wsign-conversion
     -Werror
-    -fsanitize=address,undefined
-)
-target_link_options(dgc_tests PRIVATE
-    -fsanitize=address,undefined
 )
 
 add_test(

@@ -83,6 +83,16 @@ jobs:
         shell: msys2 {0}
         run: cmake --build --preset gcc
 
+      - name: Run tests (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ctest --preset gcc
+
+      - name: Run tests (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: ctest --preset gcc
+
       - name: Smoke test CLI
         shell: bash
         run: |
