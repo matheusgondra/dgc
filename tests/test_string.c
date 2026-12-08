@@ -190,8 +190,53 @@ static void run_string_clone_tests() {
   RUN_TEST(test_string_clone_null_string);
 }
 
+// -- string_length() tests --
+void test_string_length_valid_string(void) {
+  string_t s = string_from("dgc");
+
+  size_t length = string_length(&s);
+
+  TEST_ASSERT_EQUAL_size_t(3u, length);
+
+  string_free(&s);
+}
+
+void test_string_length_empty_string(void) {
+  string_t s = string_from("");
+
+  size_t length = string_length(&s);
+
+  TEST_ASSERT_EQUAL_size_t(0u, length);
+
+  string_free(&s);
+}
+
+void test_string_length_null_string(void) {
+  size_t length = string_length(nullptr);
+  size_t length2 = string_length(NULL);
+
+  TEST_ASSERT_EQUAL_size_t(0u, length);
+  TEST_ASSERT_EQUAL_size_t(0u, length2);
+}
+
+void test_string_length_null_chars(void) {
+  string_t s = {.chars = nullptr, .length = 5};
+
+  size_t length = string_length(&s);
+
+  TEST_ASSERT_EQUAL_size_t(0u, length);
+}
+
+static void run_string_length_tests() {
+  RUN_TEST(test_string_length_valid_string);
+  RUN_TEST(test_string_length_empty_string);
+  RUN_TEST(test_string_length_null_string);
+  RUN_TEST(test_string_length_null_chars);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
   run_string_clone_tests();
+  run_string_length_tests();
 }
