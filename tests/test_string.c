@@ -382,10 +382,35 @@ void test_string_equals_null_strings(void) {
   string_free(&s1);
 }
 
+void test_string_equals_freed_string_and_empty_string(void) {
+  string_t s1 = string_from("dgc");
+  string_free(&s1);
+
+  bool are_equal = string_equals(&s1, &STRING_EMPTY);
+  TEST_ASSERT_TRUE(are_equal);
+
+  are_equal = string_equals(&STRING_EMPTY, &s1);
+  TEST_ASSERT_TRUE(are_equal);
+}
+
+void test_string_equals_null_chars(void) {
+  string_t s1 = {.chars = nullptr, .length = 5};
+  string_t s2 = {.chars = nullptr, .length = 5};
+
+  bool are_equal = string_equals(&s1, &s2);
+  TEST_ASSERT_FALSE(are_equal);
+
+  s2.length = 3;
+  are_equal = string_equals(&s1, &s2);
+  TEST_ASSERT_FALSE(are_equal);
+}
+
 static void run_string_equals_tests() {
   RUN_TEST(test_string_equals_equal_strings);
   RUN_TEST(test_string_equals_different_strings);
   RUN_TEST(test_string_equals_null_strings);
+  RUN_TEST(test_string_equals_freed_string_and_empty_string);
+  RUN_TEST(test_string_equals_null_chars);
 }
 
 void run_string_tests(void) {
