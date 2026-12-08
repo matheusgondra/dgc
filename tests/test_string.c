@@ -2,6 +2,7 @@
 #include "suites.h"
 #include "unity.h"
 
+// -- string_from() tests --
 void test_string_from_valid_cstr(void) {
   string_t s = string_from("dgc");
 
@@ -44,6 +45,7 @@ static void run_string_from_tests() {
   RUN_TEST(test_string_from_null_cstr);
 }
 
+// -- string_from_n() tests --
 void test_string_from_n_valid_cstr(void) {
   string_t s = string_from_n("dgc", 2);
 
@@ -132,7 +134,64 @@ static void run_string_from_n_tests() {
   RUN_TEST(test_string_from_n_length_cstr_wrong_termination);
 }
 
+// -- string_clone() tests --
+void test_string_clone_valid_string(void) {
+  string_t original = string_from("dgc");
+  string_t clone = string_clone(&original);
+
+  TEST_ASSERT_NOT_NULL(clone.chars);
+  TEST_ASSERT_EQUAL_UINT32(original.length, clone.length);
+  TEST_ASSERT_EQUAL_STRING(original.chars, clone.chars);
+  TEST_ASSERT_NOT_EQUAL(original.chars, clone.chars);
+  TEST_ASSERT_NOT_EQUAL_PTR(&original, &clone);
+
+  string_free(&original);
+  string_free(&clone);
+}
+
+void test_string_clone_empty_string(void) {
+  string_t original = string_from("");
+  string_t clone = string_clone(&original);
+
+  TEST_ASSERT_NOT_NULL(clone.chars);
+  TEST_ASSERT_EQUAL_UINT32(0u, clone.length);
+  TEST_ASSERT_EQUAL_STRING(STRING_EMPTY.chars, clone.chars);
+  TEST_ASSERT_EQUAL_PTR(STRING_EMPTY.chars, clone.chars);
+
+  string_free(&original);
+  string_free(&clone);
+}
+
+void test_string_clone_null_string(void) {
+  string_t clone = string_clone(nullptr);
+  string_t clone2 = string_clone(NULL);
+
+  TEST_ASSERT_NOT_NULL(&clone);
+  TEST_ASSERT_NOT_NULL(&clone2);
+  TEST_ASSERT_NOT_NULL(clone.chars);
+  TEST_ASSERT_NOT_NULL(clone2.chars);
+
+  TEST_ASSERT_EQUAL_UINT32(0u, clone.length);
+  TEST_ASSERT_EQUAL_UINT32(0u, clone2.length);
+
+  TEST_ASSERT_EQUAL_STRING(STRING_EMPTY.chars, clone.chars);
+  TEST_ASSERT_EQUAL_STRING(STRING_EMPTY.chars, clone2.chars);
+
+  TEST_ASSERT_EQUAL_PTR(STRING_EMPTY.chars, clone.chars);
+  TEST_ASSERT_EQUAL_PTR(STRING_EMPTY.chars, clone2.chars);
+
+  string_free(&clone);
+  string_free(&clone2);
+}
+
+static void run_string_clone_tests() {
+  RUN_TEST(test_string_clone_valid_string);
+  RUN_TEST(test_string_clone_empty_string);
+  RUN_TEST(test_string_clone_null_string);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
+  run_string_clone_tests();
 }
