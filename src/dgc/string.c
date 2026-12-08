@@ -147,11 +147,14 @@ void string_println(const string_t *string) {
 }
 
 void string_free(string_t *string) {
-  if (is_null_string(string) || string->chars == STRING_EMPTY.chars) {
+  if (!string) {
     return;
   }
 
-  free(string->chars);
+  if (string->chars && string->chars != STRING_EMPTY.chars) {
+    free(string->chars);
+  }
+
   string->chars = nullptr;
   string->length = 0;
 }

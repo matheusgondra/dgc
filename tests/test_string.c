@@ -476,6 +476,67 @@ static void run_string_equals_cstr_tests() {
   RUN_TEST(test_string_equals_cstr_null_string);
 }
 
+// -- string_free() tests --
+void test_string_free_valid_string(void) {
+  string_t s = string_from("dgc");
+
+  string_free(&s);
+
+  TEST_ASSERT_NULL(s.chars);
+  TEST_ASSERT_EQUAL_UINT32(0u, s.length);
+}
+
+void test_string_free_empty_string(void) {
+  string_t s = string_from("");
+
+  string_free(&s);
+
+  TEST_ASSERT_NULL(s.chars);
+  TEST_ASSERT_EQUAL_UINT32(0u, s.length);
+}
+
+void test_string_free_null_chars(void) {
+  string_t s = {.chars = nullptr, .length = 5};
+
+  string_free(&s);
+
+  TEST_ASSERT_NULL(s.chars);
+  TEST_ASSERT_EQUAL_UINT32(0u, s.length);
+}
+
+void test_string_free_empty_string_chars(void) {
+  string_t s = {.chars = STRING_EMPTY.chars, .length = 0};
+
+  string_free(&s);
+
+  TEST_ASSERT_NULL(s.chars);
+  TEST_ASSERT_EQUAL_UINT32(0u, s.length);
+}
+
+void test_string_free_freed_string(void) {
+  string_t s = string_from("dgc");
+
+  string_free(&s);
+  string_free(&s);
+
+  TEST_ASSERT_NULL(s.chars);
+  TEST_ASSERT_EQUAL_UINT32(0u, s.length);
+}
+
+void test_string_free_null_string_pointer(void) {
+  string_free(nullptr);
+  string_free(NULL);
+}
+
+static void run_string_free_tests() {
+  RUN_TEST(test_string_free_valid_string);
+  RUN_TEST(test_string_free_empty_string);
+  RUN_TEST(test_string_free_null_chars);
+  RUN_TEST(test_string_free_empty_string_chars);
+  RUN_TEST(test_string_free_freed_string);
+  RUN_TEST(test_string_free_null_string_pointer);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
@@ -485,4 +546,5 @@ void run_string_tests(void) {
   run_string_to_cstr_tests();
   run_string_equals_tests();
   run_string_equals_cstr_tests();
+  run_string_free_tests();
 }
