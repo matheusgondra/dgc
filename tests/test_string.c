@@ -333,6 +333,61 @@ static void run_string_to_cstr_tests() {
   RUN_TEST(test_string_to_cstr_null_string);
 }
 
+// -- string_equals() tests --
+void test_string_equals_equal_strings(void) {
+  string_t s1 = string_from("dgc");
+  string_t s2 = string_from("dgc");
+
+  bool are_equal = string_equals(&s1, &s2);
+
+  TEST_ASSERT_TRUE(are_equal);
+
+  string_free(&s1);
+  string_free(&s2);
+}
+
+void test_string_equals_different_strings(void) {
+  string_t s1 = string_from("dgc");
+  string_t s2 = string_from("abc");
+
+  bool are_equal = string_equals(&s1, &s2);
+
+  TEST_ASSERT_FALSE(are_equal);
+
+  string_free(&s1);
+  string_free(&s2);
+}
+
+void test_string_equals_null_strings(void) {
+  string_t s1 = string_from("dgc");
+
+  bool are_equal = string_equals(nullptr, &s1);
+  TEST_ASSERT_FALSE(are_equal);
+
+  are_equal = string_equals(&s1, nullptr);
+  TEST_ASSERT_FALSE(are_equal);
+
+  are_equal = string_equals(nullptr, nullptr);
+  TEST_ASSERT_TRUE(are_equal);
+
+  are_equal = string_equals(NULL, &s1);
+  TEST_ASSERT_FALSE(are_equal);
+
+  are_equal = string_equals(&s1, NULL);
+  TEST_ASSERT_FALSE(are_equal);
+
+  are_equal = string_equals(NULL, NULL);
+  TEST_ASSERT_TRUE(are_equal);
+
+  string_free(&s1);
+}
+
+static void run_string_equals_tests() {
+  RUN_TEST(test_string_equals_equal_strings);
+  RUN_TEST(test_string_equals_different_strings);
+  RUN_TEST(test_string_equals_null_strings);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
@@ -340,4 +395,5 @@ void run_string_tests(void) {
   run_string_length_tests();
   run_string_is_empty_tests();
   run_string_to_cstr_tests();
+  run_string_equals_tests();
 }
