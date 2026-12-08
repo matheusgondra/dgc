@@ -413,6 +413,69 @@ static void run_string_equals_tests() {
   RUN_TEST(test_string_equals_null_chars);
 }
 
+// -- string_equals_cstr() tests --
+void test_string_equals_cstr_equal_string_and_cstr(void) {
+  string_t s = string_from("dgc");
+  const char *cstr = "dgc";
+
+  bool are_equal = string_equals_cstr(&s, cstr);
+
+  TEST_ASSERT_TRUE(are_equal);
+
+  string_free(&s);
+}
+
+void test_string_equals_cstr_equal_string_and_array(void) {
+  string_t s = string_from("dgc");
+  const char cstr[] = {'d', 'g', 'c', '\0'};
+
+  bool are_equal = string_equals_cstr(&s, cstr);
+
+  TEST_ASSERT_TRUE(are_equal);
+
+  string_free(&s);
+}
+
+void test_string_equals_cstr_different_string_and_cstr(void) {
+  string_t s = string_from("dgc");
+  const char *cstr = "abc";
+
+  bool are_equal = string_equals_cstr(&s, cstr);
+
+  TEST_ASSERT_FALSE(are_equal);
+
+  string_free(&s);
+}
+
+void test_string_equals_cstr_different_string_and_array(void) {
+  string_t s = string_from("dgc");
+  const char cstr[] = {'a', 'b', 'c', '\0'};
+
+  bool are_equal = string_equals_cstr(&s, cstr);
+
+  TEST_ASSERT_FALSE(are_equal);
+
+  string_free(&s);
+}
+
+void test_string_equals_cstr_null_string(void) {
+  const char *cstr = "dgc";
+
+  bool are_equal = string_equals_cstr(nullptr, cstr);
+  TEST_ASSERT_FALSE(are_equal);
+
+  are_equal = string_equals_cstr(NULL, cstr);
+  TEST_ASSERT_FALSE(are_equal);
+}
+
+static void run_string_equals_cstr_tests() {
+  RUN_TEST(test_string_equals_cstr_equal_string_and_cstr);
+  RUN_TEST(test_string_equals_cstr_equal_string_and_array);
+  RUN_TEST(test_string_equals_cstr_different_string_and_cstr);
+  RUN_TEST(test_string_equals_cstr_different_string_and_array);
+  RUN_TEST(test_string_equals_cstr_null_string);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
@@ -421,4 +484,5 @@ void run_string_tests(void) {
   run_string_is_empty_tests();
   run_string_to_cstr_tests();
   run_string_equals_tests();
+  run_string_equals_cstr_tests();
 }
