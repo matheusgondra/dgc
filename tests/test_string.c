@@ -234,9 +234,63 @@ static void run_string_length_tests() {
   RUN_TEST(test_string_length_null_chars);
 }
 
+// -- string_is_empty() tests --
+void test_string_is_empty_valid_string(void) {
+  string_t s = string_from("dgc");
+
+  bool is_empty = string_is_empty(&s);
+
+  TEST_ASSERT_FALSE(is_empty);
+
+  string_free(&s);
+}
+
+void test_string_is_empty_empty_string(void) {
+  string_t s = string_from("");
+
+  bool is_empty = string_is_empty(&s);
+
+  TEST_ASSERT_TRUE(is_empty);
+
+  string_free(&s);
+}
+
+void test_string_is_empty_null_string(void) {
+  bool is_empty = string_is_empty(nullptr);
+  bool is_empty2 = string_is_empty(NULL);
+
+  TEST_ASSERT_TRUE(is_empty);
+  TEST_ASSERT_TRUE(is_empty2);
+}
+
+void test_string_is_empty_null_chars(void) {
+  string_t s = {.chars = nullptr, .length = 5};
+
+  bool is_empty = string_is_empty(&s);
+
+  TEST_ASSERT_TRUE(is_empty);
+}
+
+void test_string_is_empty_zero_length_non_null_chars(void) {
+  string_t s = {.chars = "dgc", .length = 0};
+
+  bool is_empty = string_is_empty(&s);
+
+  TEST_ASSERT_TRUE(is_empty);
+}
+
+static void run_string_is_empty_tests() {
+  RUN_TEST(test_string_is_empty_valid_string);
+  RUN_TEST(test_string_is_empty_empty_string);
+  RUN_TEST(test_string_is_empty_null_string);
+  RUN_TEST(test_string_is_empty_null_chars);
+  RUN_TEST(test_string_is_empty_zero_length_non_null_chars);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
   run_string_clone_tests();
   run_string_length_tests();
+  run_string_is_empty_tests();
 }
