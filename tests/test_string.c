@@ -1,6 +1,8 @@
 #include "dgc/string.h"
 #include "suites.h"
 #include "unity.h"
+#include <stdlib.h>
+#include <string.h>
 
 // -- string_from() tests --
 void test_string_from_valid_cstr(void) {
@@ -287,10 +289,55 @@ static void run_string_is_empty_tests() {
   RUN_TEST(test_string_is_empty_zero_length_non_null_chars);
 }
 
+// -- string_to_cstr() tests --
+void test_string_to_cstr_valid_string(void) {
+  string_t s = string_from("dgc");
+  const char *cstr = string_to_cstr(&s);
+
+  TEST_ASSERT_NOT_NULL(cstr);
+  TEST_ASSERT_EQUAL_STRING("dgc", cstr);
+  TEST_ASSERT_EQUAL_size_t(string_length(&s), strlen(cstr));
+  TEST_ASSERT_EQUAL_MEMORY(s.chars, cstr, s.length);
+  TEST_ASSERT_EQUAL_PTR(s.chars, cstr);
+
+  string_free(&s);
+}
+
+void test_string_to_cstr_empty_string(void) {
+  string_t s = string_from("");
+  const char *cstr = string_to_cstr(&s);
+
+  TEST_ASSERT_NOT_NULL(cstr);
+  TEST_ASSERT_EQUAL_STRING("", cstr);
+  TEST_ASSERT_EQUAL_size_t(0u, strlen(cstr));
+  TEST_ASSERT_EQUAL_PTR(s.chars, cstr);
+
+  string_free(&s);
+}
+
+void test_string_to_cstr_null_string(void) {
+  const char *cstr = string_to_cstr(nullptr);
+  const char *cstr2 = string_to_cstr(NULL);
+
+  TEST_ASSERT_NOT_NULL(cstr);
+  TEST_ASSERT_NOT_NULL(cstr2);
+  TEST_ASSERT_EQUAL_STRING("", cstr);
+  TEST_ASSERT_EQUAL_STRING("", cstr2);
+  TEST_ASSERT_EQUAL_size_t(0u, strlen(cstr));
+  TEST_ASSERT_EQUAL_size_t(0u, strlen(cstr2));
+}
+
+static void run_string_to_cstr_tests() {
+  RUN_TEST(test_string_to_cstr_valid_string);
+  RUN_TEST(test_string_to_cstr_empty_string);
+  RUN_TEST(test_string_to_cstr_null_string);
+}
+
 void run_string_tests(void) {
   run_string_from_tests();
   run_string_from_n_tests();
   run_string_clone_tests();
   run_string_length_tests();
   run_string_is_empty_tests();
+  run_string_to_cstr_tests();
 }
