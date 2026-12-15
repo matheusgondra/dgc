@@ -1,15 +1,18 @@
 #include "suites.h"
 #include "unity.h"
 
-void setUp(void) {}
+void cleanup_project_generator_test_files(void);
 
-void tearDown(void) {}
+void setUp(void) { cleanup_project_generator_test_files(); }
+
+void tearDown(void) { cleanup_project_generator_test_files(); }
 
 int main(void) {
   UNITY_BEGIN();
 
   run_cli_tests();
   run_string_tests();
+  run_project_generator_tests();
 
   return UNITY_END();
 }
