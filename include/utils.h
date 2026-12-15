@@ -6,3 +6,5 @@
   do { \
     printf(format "\n", ##__VA_ARGS__); \
   } while (0)
+
+void print_logo();
