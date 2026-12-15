@@ -52,6 +52,7 @@ foreach(target IN ITEMS ${PROJECT_NAME}_core ${PROJECT_NAME})
     target_compile_options(${target} PRIVATE
         -Wall
         -Wextra
+        -Wsign-conversion
         -Werror
     )
 endforeach()
@@ -70,6 +71,62 @@ if(DGC_ENABLE_SANITIZERS)
         -fsanitize=address,undefined
     )
 endif()
+
+# [Tests]
+include(FetchContent)
+
+set(FETCHCONTENT_QUIET OFF)
+
+FetchContent_Declare(
+    unity
+    GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git
+    GIT_TAG v2.7.0
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(unity)
+
+enable_testing()
+
+add_executable(dgc_tests
+    tests/main.c
+    tests/test_cli.c
+    tests/test_command.c
+    tests/test_helpers.c
+    tests/test_new.c
+    tests/test_string.c
+    tests/test_project_generator.c
+)
+
+target_compile_features(dgc_tests PRIVATE c_std_23)
+set_target_properties(dgc_tests PROPERTIES
+    C_STANDARD 23
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+target_include_directories(dgc_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/suites"
+)
+
+target_link_libraries(dgc_tests PRIVATE
+    ${PROJECT_NAME}_core
+    unity
+)
+
+target_compile_options(dgc_tests PRIVATE
+    -Wall
+    -Wextra
+    -Wsign-conversion
+    -Werror
+)
+
+add_test(
+    NAME dgc_unit_tests
+    COMMAND dgc_tests
+)
+# [End Tests]
 
 include(GNUInstallDirs)
 install(TARGETS ${PROJECT_NAME}

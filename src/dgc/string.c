@@ -37,6 +37,15 @@ string_t string_from_n(const char *chars, uint32_t length) {
     return STRING_EMPTY;
   }
 
+  size_t chars_length = strlen(chars);
+  if (chars_length == 0 || length > UINT32_MAX) {
+    return STRING_EMPTY;
+  }
+
+  if (length > chars_length) {
+    length = (uint32_t)chars_length;
+  }
+
   char *buffer = malloc(length + 1);
   if (!buffer) {
     return STRING_EMPTY;
@@ -138,11 +147,14 @@ void string_println(const string_t *string) {
 }
 
 void string_free(string_t *string) {
-  if (is_null_string(string) || string->chars == STRING_EMPTY.chars) {
+  if (!string) {
     return;
   }
 
-  free(string->chars);
+  if (string->chars && string->chars != STRING_EMPTY.chars) {
+    free(string->chars);
+  }
+
   string->chars = nullptr;
   string->length = 0;
 }

@@ -74,6 +74,16 @@ jobs:
           cmake --preset gcc -DCMAKE_BUILD_TYPE=Release
           cmake --build --preset gcc --config Release
 
+      - name: Run tests (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ctest --preset gcc
+
+      - name: Run tests (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: ctest --preset gcc
+
       - name: Prepare release asset
         shell: bash
         run: |
