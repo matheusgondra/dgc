@@ -15,7 +15,7 @@
 
 ## Planned Features
 
-- [ ] Option to generate a project without the `string_t` string API.
+- [X] Option to generate a project without the `string_t` string API.
 - [ ] Option to generate a project with an HTTP server API.
 - [ ] Build projects using `dgc`.
 - [ ] Add vcpkg dependencies using `dgc`.

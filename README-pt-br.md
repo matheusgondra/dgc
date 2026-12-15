@@ -15,7 +15,7 @@ O `dgc` é uma ferramenta de linha de comando (CLI) moderna e leve escrita em **
 
 ## Funcionalidades Futuras
 
-- [ ] Opção para gerar um projeto sem a API de strings `string_t`.
+- [X] Opção para gerar um projeto sem a API de strings `string_t`.
 - [ ] Opção para gerar um projeto com uma API de servidor HTTP.
 - [ ] Compilar projetos usando o `dgc`.
 - [ ] Adicionar dependências do vcpkg usando o `dgc`.
