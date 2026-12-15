@@ -19,6 +19,7 @@ int main(void) {
 
   run_cli_tests();
   run_new_command_tests();
+  run_command_tests();
   run_string_tests();
   run_project_generator_tests();
 
