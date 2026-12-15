@@ -1,16 +1,21 @@
 #include "helpers/test_helpers.h"
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
 #ifdef _WIN32
 #include <direct.h>
 #include <process.h>
+#define TEST_CHDIR _chdir
 #define TEST_RMDIR _rmdir
+#define TEST_GETCWD _getcwd
 #define TEST_GETPID _getpid
 #else
 #include <unistd.h>
+#define TEST_CHDIR chdir
 #define TEST_RMDIR rmdir
+#define TEST_GETCWD getcwd
 #define TEST_GETPID getpid
 #endif
 
@@ -134,6 +139,42 @@ bool test_project_file_contains(const char *project_name,
   return found && !read_error && !close_error;
 }
 
+bool test_project_file_count_occurrences(const char *project_name,
+                                         const char *relative_path,
+                                         const char *text, size_t *count) {
+  char path[256];
+  if (!text || text[0] == '\0' || !count ||
+      !make_project_path(path, sizeof(path), project_name, relative_path)) {
+    return false;
+  }
+
+  FILE *file = fopen(path, "rb");
+  if (!file) {
+    return false;
+  }
+
+  size_t occurrences = 0;
+  size_t text_length = strlen(text);
+  char line[256];
+  while (fgets(line, sizeof(line), file)) {
+    const char *cursor = line;
+    const char *match;
+    while ((match = strstr(cursor, text)) != nullptr) {
+      ++occurrences;
+      cursor = match + text_length;
+    }
+  }
+
+  bool read_error = ferror(file) != 0;
+  bool close_error = fclose(file) != 0;
+  if (read_error || close_error) {
+    return false;
+  }
+
+  *count = occurrences;
+  return true;
+}
+
 bool test_project_file_write(const char *project_name,
                              const char *relative_path, const char *content) {
   char path[256];
@@ -150,4 +191,23 @@ bool test_project_file_write(const char *project_name,
   bool write_succeeded = fputs(content, file) != EOF;
   bool close_succeeded = fclose(file) == 0;
   return write_succeeded && close_succeeded;
+}
+
+bool test_current_directory(char *buffer, size_t buffer_size) {
+  if (!buffer || buffer_size == 0) {
+    return false;
+  }
+
+#ifdef _WIN32
+  if (buffer_size > INT_MAX) {
+    return false;
+  }
+  return TEST_GETCWD(buffer, (int)buffer_size) != nullptr;
+#else
+  return TEST_GETCWD(buffer, buffer_size) != nullptr;
+#endif
+}
+
+bool test_change_directory(const char *path) {
+  return path && TEST_CHDIR(path) == 0;
 }
