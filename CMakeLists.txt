@@ -21,6 +21,7 @@ add_library(${PROJECT_NAME}_core STATIC
     src/utils.c
     src/templates.c
     src/command.c
+    src/commands/add.c
     src/commands/new.c
     src/dgc/string.c
 )
@@ -91,6 +92,7 @@ enable_testing()
 add_executable(dgc_tests
     tests/main.c
     tests/test_cli.c
+    tests/test_add.c
     tests/test_command.c
     tests/test_helpers.c
     tests/test_new.c
