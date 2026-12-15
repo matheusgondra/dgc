@@ -131,6 +131,25 @@ static bool generated_file_contains(const char *relative_path,
     return file_contains(path, text);
 }
 
+static bool write_generated_file(const char *relative_path,
+                                 const char *content) {
+    char path[256];
+    int written = snprintf(path, sizeof(path), "%s/%s", generated_project_name,
+                           relative_path);
+    if (written < 0 || (size_t)written >= sizeof(path)) {
+        return false;
+    }
+
+    FILE *file = fopen(path, "wb");
+    if (!file) {
+        return false;
+    }
+
+    bool write_succeeded = fputs(content, file) != EOF;
+    bool close_succeeded = fclose(file) == 0;
+    return write_succeeded && close_succeeded;
+}
+
 void test_generate_project_with_null_project_name(void) {
     ProjectOptions options = {.force = false, .with_string_api = false};
 
@@ -154,20 +173,32 @@ void test_generate_project_with_empty_project_name(void) {
 void test_generate_project_with_force_option(void) {
     ProjectOptions options = {.force = false, .with_string_api = false};
     string_t valid_project_name = string_from(generated_project_name);
+    const char *marker = "force overwrite marker";
 
     bool first_generation =
         generate_project(&valid_project_name, options);
+    bool marker_written = write_generated_file("CMakeLists.txt", marker);
     bool repeated_without_force =
         generate_project(&valid_project_name, options);
+    bool marker_preserved =
+        generated_file_contains("CMakeLists.txt", marker);
 
     options.force = true;
     bool repeated_with_force =
         generate_project(&valid_project_name, options);
+    bool marker_overwritten =
+        !generated_file_contains("CMakeLists.txt", marker);
+    bool template_restored =
+        generated_file_contains("CMakeLists.txt", generated_project_name);
     string_free(&valid_project_name);
 
     TEST_ASSERT_TRUE(first_generation);
+    TEST_ASSERT_TRUE(marker_written);
     TEST_ASSERT_FALSE(repeated_without_force);
+    TEST_ASSERT_TRUE(marker_preserved);
     TEST_ASSERT_TRUE(repeated_with_force);
+    TEST_ASSERT_TRUE(marker_overwritten);
+    TEST_ASSERT_TRUE(template_restored);
 }
 
 void test_generate_project_with_string_api_option(void) {
@@ -182,6 +213,10 @@ void test_generate_project_with_string_api_option(void) {
     TEST_ASSERT_TRUE(generated_file_exists("src/dgc/string.c"));
     TEST_ASSERT_TRUE(
         generated_file_contains("CMakeLists.txt", "src/dgc/string.c"));
+    TEST_ASSERT_TRUE(generated_file_contains(
+        "src/main.c", "#include \"dgc/string.h\""));
+    TEST_ASSERT_TRUE(
+        generated_file_contains("src/main.c", "Created with String API"));
 }
 
 void test_generate_project_check_created_files(void) {
@@ -207,6 +242,9 @@ void test_generate_project_check_created_files(void) {
     }
     TEST_ASSERT_FALSE(generated_file_exists("include/dgc/string.h"));
     TEST_ASSERT_FALSE(generated_file_exists("src/dgc/string.c"));
+    TEST_ASSERT_FALSE(
+        generated_file_contains("src/main.c", "#include \"dgc/string.h\""));
+    TEST_ASSERT_TRUE(generated_file_contains("src/main.c", "Created with dgc"));
     TEST_ASSERT_TRUE(
         generated_file_contains("CMakeLists.txt", generated_project_name));
     TEST_ASSERT_FALSE(generated_file_contains("CMakeLists.txt", "$NAME$"));
