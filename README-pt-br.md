@@ -76,9 +76,15 @@ cd meu_projeto_c23
 dgc add curl
 ```
 
+Adicione também o SQLite com:
+```bash
+dgc add sqlite
+```
+
 ### Comandos
-- `new [OPÇÕES] <nome_do_projeto>`: Cria um novo projeto em C23.
+- `new [opções] <nome_do_projeto>`: Cria um novo projeto em C23.
 - `add curl`: Adiciona o cURL ao `vcpkg.json` e configura o `CMakeLists.txt` para localizar e vincular `CURL::libcurl`. Execute na pasta raiz do projeto gerado.
+- `add sqlite`: Adiciona o SQLite (`sqlite3`) ao `vcpkg.json` e configura o `CMakeLists.txt` para localizar e vincular `unofficial::sqlite3::sqlite3`. Execute na pasta raiz do projeto gerado.
 
 ### Opções do Comando `new`
 - `-f`, `--force`: Permite usar um diretório de projeto já existente.
