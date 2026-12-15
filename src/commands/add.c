@@ -14,6 +14,34 @@ typedef struct {
   size_t length;
 } TextFile;
 
+typedef struct {
+  const char *name;
+  const char *vcpkg_port;
+  const char *cmake_package;
+  const char *cmake_link_target;
+  const char *display_name;
+} Dependency;
+
+static const Dependency dependencies[] = {
+    {
+        .name = "curl",
+        .vcpkg_port = "curl",
+        .cmake_package = "find_package(CURL REQUIRED)",
+        .cmake_link_target =
+            "target_link_libraries(${PROJECT_NAME} PRIVATE CURL::libcurl)",
+        .display_name = "cURL",
+    },
+    {
+        .name = "sqlite",
+        .vcpkg_port = "sqlite3",
+        .cmake_package = "find_package(unofficial-sqlite3 CONFIG REQUIRED)",
+        .cmake_link_target =
+            "target_link_libraries(${PROJECT_NAME} PRIVATE "
+            "unofficial::sqlite3::sqlite3)",
+        .display_name = "SQLite",
+    },
+};
+
 static void release_text_file(TextFile *file) {
   free(file->content);
   *file = (TextFile){0};
@@ -115,14 +143,16 @@ static bool insert_before(TextFile *file, const char *anchor,
   return insert_text(file, (size_t)(position - file->content), text);
 }
 
-static bool configure_cmake_for_curl(TextFile *cmake, bool *changed) {
-  const char *find_package = "find_package(CURL REQUIRED)";
-  const char *link_library =
-      "target_link_libraries(${PROJECT_NAME} PRIVATE CURL::libcurl)";
-
-  bool has_find_package = strstr(cmake->content, find_package) != nullptr;
-  if (!has_find_package) {
-    if (!insert_before(cmake, "add_executable(", "find_package(CURL REQUIRED)\n\n")) {
+static bool configure_cmake_for_dependency(TextFile *cmake,
+                                           const Dependency *dependency,
+                                           bool *changed) {
+  if (!strstr(cmake->content, dependency->cmake_package)) {
+    char package_line[256];
+    int written =
+        snprintf(package_line, sizeof(package_line), "%s\n\n",
+                 dependency->cmake_package);
+    if (written < 0 || (size_t)written >= sizeof(package_line) ||
+        !insert_before(cmake, "add_executable(", package_line)) {
       fprintf(stderr,
               "Error: CMakeLists.txt is not a supported generated project.\n");
       return false;
@@ -131,7 +161,7 @@ static bool configure_cmake_for_curl(TextFile *cmake, bool *changed) {
     *changed = true;
   }
 
-  if (!strstr(cmake->content, link_library)) {
+  if (!strstr(cmake->content, dependency->cmake_link_target)) {
     char *target = strstr(cmake->content, "target_include_directories(");
     char *target_end = target ? strchr(target, ')') : nullptr;
     if (!target_end) {
@@ -141,9 +171,11 @@ static bool configure_cmake_for_curl(TextFile *cmake, bool *changed) {
     }
 
     size_t offset = (size_t)(target_end - cmake->content) + 1;
-    if (!insert_text(cmake, offset,
-                     "\ntarget_link_libraries(${PROJECT_NAME} PRIVATE "
-                     "CURL::libcurl)")) {
+    char link_line[256];
+    int written = snprintf(link_line, sizeof(link_line), "\n%s",
+                           dependency->cmake_link_target);
+    if (written < 0 || (size_t)written >= sizeof(link_line) ||
+        !insert_text(cmake, offset, link_line)) {
       fprintf(stderr, "Error: Could not update CMakeLists.txt.\n");
       return false;
     }
@@ -189,7 +221,9 @@ static char *find_json_array_end(char *array_start) {
   return nullptr;
 }
 
-static bool add_curl_to_manifest(TextFile *manifest, bool *changed) {
+static bool add_dependency_to_manifest(TextFile *manifest,
+                                       const Dependency *dependency,
+                                       bool *changed) {
   char *dependencies = strstr(manifest->content, "\"dependencies\"");
   char *colon = dependencies ? strchr(dependencies, ':') : nullptr;
   if (!colon) {
@@ -212,8 +246,16 @@ static bool add_curl_to_manifest(TextFile *manifest, bool *changed) {
     return false;
   }
 
-  char *existing_curl = strstr(array_start + 1, "\"curl\"");
-  if (existing_curl && existing_curl < array_end) {
+  char dependency_entry[128];
+  int written = snprintf(dependency_entry, sizeof(dependency_entry), "\"%s\"",
+                         dependency->vcpkg_port);
+  if (written < 0 || (size_t)written >= sizeof(dependency_entry)) {
+    fprintf(stderr, "Error: Invalid vcpkg dependency name.\n");
+    return false;
+  }
+
+  char *existing_dependency = strstr(array_start + 1, dependency_entry);
+  if (existing_dependency && existing_dependency < array_end) {
     return true;
   }
 
@@ -223,9 +265,17 @@ static bool add_curl_to_manifest(TextFile *manifest, bool *changed) {
     --insertion_point;
   }
 
-  const char *insertion = insertion_point == array_start + 1
-                              ? "\n        \"curl\"\n    "
-                              : ",\n        \"curl\"";
+  char insertion[160];
+  written = snprintf(insertion, sizeof(insertion),
+                     insertion_point == array_start + 1
+                         ? "\n        \"%s\"\n    "
+                         : ",\n        \"%s\"",
+                     dependency->vcpkg_port);
+  if (written < 0 || (size_t)written >= sizeof(insertion)) {
+    fprintf(stderr, "Error: Invalid vcpkg dependency name.\n");
+    return false;
+  }
+
   size_t offset = (size_t)(insertion_point - manifest->content);
   if (!insert_text(manifest, offset, insertion)) {
     fprintf(stderr, "Error: Could not update vcpkg.json.\n");
@@ -236,7 +286,7 @@ static bool add_curl_to_manifest(TextFile *manifest, bool *changed) {
   return true;
 }
 
-static bool add_curl_dependency(void) {
+static bool add_dependency(const Dependency *dependency) {
   TextFile cmake = {};
   TextFile manifest = {};
   bool cmake_changed = false;
@@ -251,8 +301,9 @@ static bool add_curl_dependency(void) {
     return false;
   }
 
-  bool configured = configure_cmake_for_curl(&cmake, &cmake_changed) &&
-                    add_curl_to_manifest(&manifest, &manifest_changed);
+  bool configured =
+      configure_cmake_for_dependency(&cmake, dependency, &cmake_changed) &&
+      add_dependency_to_manifest(&manifest, dependency, &manifest_changed);
   if (!configured) {
     release_text_file(&cmake);
     release_text_file(&manifest);
@@ -274,9 +325,9 @@ static bool add_curl_dependency(void) {
   }
 
   if (!cmake_changed && !manifest_changed) {
-    println("cURL is already configured.");
+    println("%s is already configured.", dependency->display_name);
   } else {
-    println("Added cURL dependency through vcpkg.");
+    println("Added %s dependency through vcpkg.", dependency->display_name);
   }
 
   return true;
@@ -296,13 +347,20 @@ int handle_add_command(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  bool is_curl = (strcmp(argv[1], "curl") == 0);
-  if (!is_curl) {
+  const Dependency *dependency = nullptr;
+  for (size_t i = 0; i < sizeof(dependencies) / sizeof(dependencies[0]); ++i) {
+    if (strcmp(argv[1], dependencies[i].name) == 0) {
+      dependency = &dependencies[i];
+      break;
+    }
+  }
+
+  if (!dependency) {
     fprintf(stderr, "Error: Unsupported dependency \"%s\".\n", argv[1]);
     return EXIT_FAILURE;
   }
 
-  return add_curl_dependency() ? EXIT_SUCCESS : EXIT_FAILURE;
+  return add_dependency(dependency) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 void print_add_command_help() {
@@ -318,11 +376,13 @@ void print_add_command_help() {
   println("  %s", description);
   println("");
   println(BOLD("Dependencies:"));
-  println("  "COLORIZE(COLOR_CYAN, "curl")"          Add cURL using vcpkg and link CURL::libcurl");
+  println("  " COLORIZE(COLOR_CYAN, "curl") "          Add cURL via vcpkg");
+  println("  " COLORIZE(COLOR_CYAN, "sqlite") "        Add SQLite via vcpkg");
   println("");
   println(BOLD("Options:"));
-  println("  -h, --help    Show this help message and exit");
+  println("  " COLORIZE(COLOR_CYAN, "-h, --help") "    Show this help message and exit");
   println("");
   println(BOLD("Example:"));
   println("  %s add curl", PROJECT_NAME);
+  println("  %s add sqlite", PROJECT_NAME);
 }
