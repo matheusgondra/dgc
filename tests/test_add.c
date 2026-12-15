@@ -102,6 +102,58 @@ static void test_add_curl_preserves_existing_vcpkg_dependencies(void) {
                                               "vcpkg.json", "\"curl\""));
 }
 
+static void test_add_sqlite_updates_project_and_is_idempotent(void) {
+  char *curl_argv[] = {"add", "curl", nullptr};
+  char *sqlite_argv[] = {"add", "sqlite", nullptr};
+  int curl_status = EXIT_FAILURE;
+  int first_sqlite_status = EXIT_FAILURE;
+  int second_sqlite_status = EXIT_FAILURE;
+  bool generated = create_test_project();
+  bool curl_invoked =
+      generated && invoke_add_in_project(2, curl_argv, &curl_status);
+  bool first_sqlite_invoked =
+      curl_invoked &&
+      invoke_add_in_project(2, sqlite_argv, &first_sqlite_status);
+  bool second_sqlite_invoked =
+      first_sqlite_invoked &&
+      invoke_add_in_project(2, sqlite_argv, &second_sqlite_status);
+  size_t sqlite_package_count = 0;
+  size_t sqlite_link_count = 0;
+  size_t sqlite_dependency_count = 0;
+  size_t curl_dependency_count = 0;
+  bool sqlite_package_count_read = test_project_file_count_occurrences(
+      generated_project_name, "CMakeLists.txt",
+      "find_package(unofficial-sqlite3 CONFIG REQUIRED)",
+      &sqlite_package_count);
+  bool sqlite_link_count_read = test_project_file_count_occurrences(
+      generated_project_name, "CMakeLists.txt",
+      "target_link_libraries(${PROJECT_NAME} PRIVATE "
+      "unofficial::sqlite3::sqlite3)",
+      &sqlite_link_count);
+  bool sqlite_dependency_count_read = test_project_file_count_occurrences(
+      generated_project_name, "vcpkg.json", "\"sqlite3\"",
+      &sqlite_dependency_count);
+  bool curl_dependency_count_read = test_project_file_count_occurrences(
+      generated_project_name, "vcpkg.json", "\"curl\"",
+      &curl_dependency_count);
+
+  TEST_ASSERT_TRUE(generated);
+  TEST_ASSERT_TRUE(curl_invoked);
+  TEST_ASSERT_TRUE(first_sqlite_invoked);
+  TEST_ASSERT_TRUE(second_sqlite_invoked);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, curl_status);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, first_sqlite_status);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, second_sqlite_status);
+  TEST_ASSERT_TRUE(sqlite_package_count_read);
+  TEST_ASSERT_TRUE(sqlite_link_count_read);
+  TEST_ASSERT_TRUE(sqlite_dependency_count_read);
+  TEST_ASSERT_TRUE(curl_dependency_count_read);
+  TEST_ASSERT_EQUAL_size_t(1u, sqlite_package_count);
+  TEST_ASSERT_EQUAL_size_t(1u, sqlite_link_count);
+  TEST_ASSERT_EQUAL_size_t(1u, sqlite_dependency_count);
+  TEST_ASSERT_EQUAL_size_t(1u, curl_dependency_count);
+}
+
 static void test_add_help_and_invalid_arguments(void) {
   char *help_argv[] = {"add", "--help", nullptr};
   char *unknown_argv[] = {"add", "unknown", nullptr};
@@ -132,6 +184,7 @@ void cleanup_add_command_test_files(void) {
 void run_add_command_tests(void) {
   RUN_TEST(test_add_curl_updates_project_and_is_idempotent);
   RUN_TEST(test_add_curl_preserves_existing_vcpkg_dependencies);
+  RUN_TEST(test_add_sqlite_updates_project_and_is_idempotent);
   RUN_TEST(test_add_rejects_unsupported_dependency);
   RUN_TEST(test_add_help_and_invalid_arguments);
 }
