@@ -40,7 +40,15 @@ static const Dependency dependencies[] = {
             "unofficial::sqlite3::sqlite3)",
         .display_name = "SQLite",
     },
+    {
+      .name = "postgres",
+      .vcpkg_port = "libpq",
+      .cmake_package = "find_package(PostgreSQL REQUIRED)",
+      .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE PostgreSQL::PostgreSQL)",
+      .display_name = "PostgreSQL"
+    }
 };
+static const size_t dependency_count = sizeof(dependencies) / sizeof(dependencies[0]);
 
 static void release_text_file(TextFile *file) {
   free(file->content);
@@ -376,8 +384,21 @@ void print_add_command_help() {
   println("  %s", description);
   println("");
   println(BOLD("Dependencies:"));
-  println("  " COLORIZE(COLOR_CYAN, "curl") "          Add cURL via vcpkg");
-  println("  " COLORIZE(COLOR_CYAN, "sqlite") "        Add SQLite via vcpkg");
+
+  size_t max_dependency_name_length = 0;
+  for (size_t i = 0; i < dependency_count; i++) {
+    size_t name_length = strlen(dependencies[i].name);
+    if (name_length > max_dependency_name_length) {
+      max_dependency_name_length = name_length;
+    }
+  }
+
+  for (size_t i = 0; i < dependency_count; i++) {
+    println("  " COLORIZE(COLOR_CYAN, "%-*s") "  Add %s via vcpkg",
+            (int)max_dependency_name_length, dependencies[i].name,
+            dependencies[i].display_name);
+  }
+
   println("");
   println(BOLD("Options:"));
   println("  " COLORIZE(COLOR_CYAN, "-h, --help") "    Show this help message and exit");
