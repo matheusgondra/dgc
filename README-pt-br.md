@@ -34,12 +34,12 @@ Certifique-se de ter as seguintes ferramentas instaladas no seu sistema:
 ```bash
 git clone https://github.com/matheusgondra/dgc.git
 cd dgc
-cmake --preset default
+cmake --preset gcc
 ```
 
 ### 2. Compilar o Binário
 ```bash
-cmake --build --preset default
+cmake --build --preset gcc
 ```
 
 ### Presets CMake Disponíveis
@@ -48,9 +48,10 @@ O projeto fornece presets para a configuração padrão e para compilações exp
 
 | Preset | Compilador | Comando de configuração | Comando de compilação |
 | --- | --- | --- | --- |
-| `default` | GCC | `cmake --preset default` | `cmake --build --preset default` |
 | `gcc` | GCC | `cmake --preset gcc` | `cmake --build --preset gcc` |
+| `gcc-release` | GCC | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
 | `clang` | Clang | `cmake --preset clang` | `cmake --build --preset clang` |
+| `clang-release` | Clang | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
 
 ### 3. Instalar Globalmente (Opcional)
 Para disponibilizar o `dgc` globalmente no `PATH` do seu sistema:
@@ -60,9 +61,9 @@ sudo cmake --install build
 
 ## Como Usar
 
-Gere um novo projeto C23 usando o subcomando `new`:
+Gere um novo projeto C23 usando o comando `new`:
 ```bash
-dgc new [OPÇÕES] <nome_do_projeto>
+dgc new [opções] <nome_do_projeto>
 ```
 
 Exemplo:
@@ -70,29 +71,15 @@ Exemplo:
 dgc new meu_projeto_c23
 ```
 
-Adicione a dependência do cURL a partir da pasta raiz do projeto gerado:
+Adicione dependências com o comando `add`, como o [cURL](https://curl.se/), a partir da pasta raiz do projeto gerado:
 ```bash
 cd meu_projeto_c23
 dgc add curl
 ```
 
-Adicione também o SQLite com:
-```bash
-dgc add sqlite
-```
-
 ### Comandos
 - `new [opções] <nome_do_projeto>`: Cria um novo projeto em C23.
-- `add curl`: Adiciona o cURL ao `vcpkg.json` e configura o `CMakeLists.txt` para localizar e vincular `CURL::libcurl`. Execute na pasta raiz do projeto gerado.
-- `add sqlite`: Adiciona o SQLite (`sqlite3`) ao `vcpkg.json` e configura o `CMakeLists.txt` para localizar e vincular `unofficial::sqlite3::sqlite3`. Execute na pasta raiz do projeto gerado.
-
-### Opções do Comando `new`
-- `-f`, `--force`: Permite usar um diretório de projeto já existente.
-- `-h`, `--help`: Exibe a mensagem de ajuda do comando `new` e sai.
-
-### Opções Globais
-- `-h`, `--help`: Exibe a mensagem de ajuda geral e sai.
-- `-v`, `--version`: Exibe as informações de versão e sai.
+- `add <dependencia>`: Adiciona a dependência via vcpkg no projeto e configura o CMakeList.txt
 
 ## Licença
 Este projeto é de código aberto e está disponível sob a Licença MIT.

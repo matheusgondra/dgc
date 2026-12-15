@@ -83,8 +83,8 @@ static void print_help() {
   size_t count = 0;
   const Command *commands = command_all(&count);
 
-  println(BOLD("Usage:") " %s <command> [OPTIONS]", PROJECT_NAME);
-  println(BOLD("       ") "%s [GLOBAL_OPTIONS]", PROJECT_NAME);
+  println(BOLD("Usage:") " %s <command> [options]", PROJECT_NAME);
+  println(BOLD("       ") "%s [global_options]", PROJECT_NAME);
   println("");
   println(BOLD("Commands:"));
   for (size_t i = 0; i < count; ++i) {
