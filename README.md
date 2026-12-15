@@ -48,9 +48,10 @@ The project provides presets for the default configuration and explicit GCC or C
 
 | Preset | Compiler | Configure command | Build command |
 | --- | --- | --- | --- |
-| `default` | GCC | `cmake --preset default` | `cmake --build --preset default` |
 | `gcc` | GCC | `cmake --preset gcc` | `cmake --build --preset gcc` |
+| `gcc-release` | GCC | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
 | `clang` | Clang | `cmake --preset clang` | `cmake --build --preset clang` |
+| `clang-release` | Clang | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
 
 ### 3. Install Globally (Optional)
 To make `dgc` available globally in your system's `PATH`:
@@ -60,9 +61,9 @@ sudo cmake --install build
 
 ## Usage
 
-Generate a new C23 project using the `new` subcommand:
+Generate a new C23 project using the `new` command:
 ```bash
-dgc new [OPTIONS] <project_name>
+dgc new [options] <project_name>
 ```
 
 Example:
@@ -70,29 +71,15 @@ Example:
 dgc new my_awesome_project
 ```
 
-Add the cURL dependency from the root directory of the generated project:
+Add dependencies using the `add` command, such as [cURL](https://curl.se/), from the root directory of the generated project:
 ```bash
 cd my_awesome_project
 dgc add curl
 ```
 
-Add SQLite as well with:
-```bash
-dgc add sqlite
-```
-
 ### Commands
 - `new [options] <project_name>`: Create a new C23 project.
-- `add curl`: Add cURL to `vcpkg.json` and configure `CMakeLists.txt` to find and link `CURL::libcurl`. Run this from the generated project's root directory.
-- `add sqlite`: Add SQLite (`sqlite3`) to `vcpkg.json` and configure `CMakeLists.txt` to find and link `unofficial::sqlite3::sqlite3`. Run this from the generated project's root directory.
-
-### `new` Command Options
-- `-f`, `--force`: Allow an existing project directory.
-- `-h`, `--help`: Display help for the `new` command and exit.
-
-### Global Options
-- `-h`, `--help`: Display global help and exit.
-- `-v`, `--version`: Output version information and exit.
+- `add <dependency>`: Adds a dependency to the project via vcpkg and configures `CMakeLists.txt`.
 
 ## License
 This project is open-source and available under the MIT License.
