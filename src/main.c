@@ -30,7 +30,7 @@ int main(int argc, char *argv[]) {
   }
 #endif
   if (argc < 2) {
-    print_help();
+    print_logo();
     return finish_main(EXIT_FAILURE);
   }
 
