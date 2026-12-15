@@ -18,7 +18,7 @@ O `dgc` é uma ferramenta de linha de comando (CLI) moderna e leve escrita em **
 - [X] Opção para gerar um projeto sem a API de strings `string_t`.
 - [ ] Opção para gerar um projeto com uma API de servidor HTTP.
 - [ ] Compilar projetos usando o `dgc`.
-- [ ] Adicionar dependências do vcpkg usando o `dgc`.
+- [X] Adicionar dependências do vcpkg usando o `dgc`.
 
 ## Pré-requisitos
 
@@ -70,8 +70,15 @@ Exemplo:
 dgc new meu_projeto_c23
 ```
 
+Adicione a dependência do cURL a partir da pasta raiz do projeto gerado:
+```bash
+cd meu_projeto_c23
+dgc add curl
+```
+
 ### Comandos
 - `new [OPÇÕES] <nome_do_projeto>`: Cria um novo projeto em C23.
+- `add curl`: Adiciona o cURL ao `vcpkg.json` e configura o `CMakeLists.txt` para localizar e vincular `CURL::libcurl`. Execute na pasta raiz do projeto gerado.
 
 ### Opções do Comando `new`
 - `-f`, `--force`: Permite usar um diretório de projeto já existente.

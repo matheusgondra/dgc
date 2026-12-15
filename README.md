@@ -18,7 +18,7 @@
 - [X] Option to generate a project without the `string_t` string API.
 - [ ] Option to generate a project with an HTTP server API.
 - [ ] Build projects using `dgc`.
-- [ ] Add vcpkg dependencies using `dgc`.
+- [X] Add vcpkg dependencies using `dgc`.
 
 ## Prerequisites
 
@@ -70,8 +70,15 @@ Example:
 dgc new my_awesome_project
 ```
 
+Add the cURL dependency from the root directory of the generated project:
+```bash
+cd my_awesome_project
+dgc add curl
+```
+
 ### Commands
 - `new [OPTIONS] <project_name>`: Create a new C23 project.
+- `add curl`: Add cURL to `vcpkg.json` and configure `CMakeLists.txt` to find and link `CURL::libcurl`. Run this from the generated project's root directory.
 
 ### `new` Command Options
 - `-f`, `--force`: Allow an existing project directory.
