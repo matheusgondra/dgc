@@ -11,7 +11,7 @@ static void test_command_find_returns_new_command(void) {
   TEST_ASSERT_EQUAL_STRING("new", command->name.chars);
   TEST_ASSERT_EQUAL_STRING("Create a new C23 project",
                            command->description.chars);
-  TEST_ASSERT_EQUAL_STRING("[OPTIONS] <project_name>", command->usage.chars);
+  TEST_ASSERT_EQUAL_STRING("[options] <project_name>", command->usage.chars);
   TEST_ASSERT_TRUE(command->handler != nullptr);
   TEST_ASSERT_TRUE(command->help_handler != nullptr);
 }
@@ -25,7 +25,7 @@ static void test_command_find_returns_add_command(void) {
   TEST_ASSERT_EQUAL_STRING("add", command->name.chars);
   TEST_ASSERT_EQUAL_STRING("Add a dependency to the project",
                            command->description.chars);
-  TEST_ASSERT_EQUAL_STRING("<dependency>", command->usage.chars);
+  TEST_ASSERT_EQUAL_STRING("[options] <dependency>", command->usage.chars);
   TEST_ASSERT_TRUE(command->handler != nullptr);
   TEST_ASSERT_TRUE(command->help_handler != nullptr);
 }
