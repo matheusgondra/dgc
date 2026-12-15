@@ -2,15 +2,23 @@
 #include "unity.h"
 
 void cleanup_project_generator_test_files(void);
+void cleanup_new_command_test_files(void);
 
-void setUp(void) { cleanup_project_generator_test_files(); }
+void setUp(void) {
+  cleanup_project_generator_test_files();
+  cleanup_new_command_test_files();
+}
 
-void tearDown(void) { cleanup_project_generator_test_files(); }
+void tearDown(void) {
+  cleanup_project_generator_test_files();
+  cleanup_new_command_test_files();
+}
 
 int main(void) {
   UNITY_BEGIN();
 
   run_cli_tests();
+  run_new_command_tests();
   run_string_tests();
   run_project_generator_tests();
 
