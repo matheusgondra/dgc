@@ -4,15 +4,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-const string_t STRING_EMPTY = {.chars = "", .length = 0};
+const string_t STRING_EMPTY = { .chars = "", .length = 0 };
 
 static bool is_null_string(const string_t *string) {
   return !string || !string->chars;
 }
 
 static bool is_empty_string(const string_t *string) {
-  return is_null_string(string) || string->length == 0 ||
-         string->chars == STRING_EMPTY.chars;
+  return is_null_string(string) || string->length == 0 || string->chars == STRING_EMPTY.chars;
 }
 
 string_t string_from(const char *chars) {
@@ -54,7 +53,7 @@ string_t string_from_n(const char *chars, uint32_t length) {
   memcpy(buffer, chars, length);
   buffer[length] = '\0';
 
-  return (string_t){.chars = buffer, .length = length};
+  return (string_t){ .chars = buffer, .length = length };
 }
 
 string_t string_clone(const string_t *string) {

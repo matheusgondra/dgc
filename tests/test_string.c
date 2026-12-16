@@ -1,8 +1,8 @@
+#include <stdlib.h>
+#include <string.h>
 #include "dgc/string.h"
 #include "suites.h"
 #include "unity.h"
-#include <stdlib.h>
-#include <string.h>
 
 // -- string_from() tests --
 void test_string_from_valid_cstr(void) {
@@ -116,7 +116,7 @@ void test_string_from_n_length_exceeds_uint32_max(void) {
 }
 
 void test_string_from_n_length_cstr_wrong_termination(void) {
-  const char chars[] = {'d', 'g', 'c', '\0', 'x', 'y', 'z'};
+  const char chars[] = { 'd', 'g', 'c', '\0', 'x', 'y', 'z' };
   string_t s = string_from_n(chars, 7);
 
   TEST_ASSERT_NOT_NULL(s.chars);
@@ -222,7 +222,7 @@ void test_string_length_null_string(void) {
 }
 
 void test_string_length_null_chars(void) {
-  string_t s = {.chars = nullptr, .length = 5};
+  string_t s = { .chars = nullptr, .length = 5 };
 
   size_t length = string_length(&s);
 
@@ -266,7 +266,7 @@ void test_string_is_empty_null_string(void) {
 }
 
 void test_string_is_empty_null_chars(void) {
-  string_t s = {.chars = nullptr, .length = 5};
+  string_t s = { .chars = nullptr, .length = 5 };
 
   bool is_empty = string_is_empty(&s);
 
@@ -274,7 +274,7 @@ void test_string_is_empty_null_chars(void) {
 }
 
 void test_string_is_empty_zero_length_non_null_chars(void) {
-  string_t s = {.chars = "dgc", .length = 0};
+  string_t s = { .chars = "dgc", .length = 0 };
 
   bool is_empty = string_is_empty(&s);
 
@@ -394,8 +394,8 @@ void test_string_equals_freed_string_and_empty_string(void) {
 }
 
 void test_string_equals_null_chars(void) {
-  string_t s1 = {.chars = nullptr, .length = 5};
-  string_t s2 = {.chars = nullptr, .length = 5};
+  string_t s1 = { .chars = nullptr, .length = 5 };
+  string_t s2 = { .chars = nullptr, .length = 5 };
 
   bool are_equal = string_equals(&s1, &s2);
   TEST_ASSERT_FALSE(are_equal);
@@ -427,7 +427,7 @@ void test_string_equals_cstr_equal_string_and_cstr(void) {
 
 void test_string_equals_cstr_equal_string_and_array(void) {
   string_t s = string_from("dgc");
-  const char cstr[] = {'d', 'g', 'c', '\0'};
+  const char cstr[] = { 'd', 'g', 'c', '\0' };
 
   bool are_equal = string_equals_cstr(&s, cstr);
 
@@ -449,7 +449,7 @@ void test_string_equals_cstr_different_string_and_cstr(void) {
 
 void test_string_equals_cstr_different_string_and_array(void) {
   string_t s = string_from("dgc");
-  const char cstr[] = {'a', 'b', 'c', '\0'};
+  const char cstr[] = { 'a', 'b', 'c', '\0' };
 
   bool are_equal = string_equals_cstr(&s, cstr);
 
@@ -496,7 +496,7 @@ void test_string_free_empty_string(void) {
 }
 
 void test_string_free_null_chars(void) {
-  string_t s = {.chars = nullptr, .length = 5};
+  string_t s = { .chars = nullptr, .length = 5 };
 
   string_free(&s);
 
@@ -505,7 +505,7 @@ void test_string_free_null_chars(void) {
 }
 
 void test_string_free_empty_string_chars(void) {
-  string_t s = {.chars = STRING_EMPTY.chars, .length = 0};
+  string_t s = { .chars = STRING_EMPTY.chars, .length = 0 };
 
   string_free(&s);
 

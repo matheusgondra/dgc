@@ -1,13 +1,13 @@
 #include "commands/add.h"
-#include "colors.h"
-#include "command.h"
-#include "dgc/string.h"
-#include "utils.h"
 #include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "colors.h"
+#include "command.h"
+#include "dgc/string.h"
+#include "utils.h"
 
 typedef struct {
   char *content;
@@ -23,62 +23,58 @@ typedef struct {
 } Dependency;
 
 static const Dependency dependencies[] = {
-    {
-        .name = "curl",
-        .vcpkg_port = "curl",
-        .cmake_package = "find_package(CURL REQUIRED)",
-        .cmake_link_target =
-            "target_link_libraries(${PROJECT_NAME} PRIVATE CURL::libcurl)",
-        .display_name = "cURL",
-    },
-    {
-        .name = "sqlite",
-        .vcpkg_port = "sqlite3",
-        .cmake_package = "find_package(unofficial-sqlite3 CONFIG REQUIRED)",
-        .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE "
-                             "unofficial::sqlite3::sqlite3)",
-        .display_name = "SQLite",
-    },
-    {.name = "postgres",
-     .vcpkg_port = "libpq",
-     .cmake_package = "find_package(PostgreSQL REQUIRED)",
-     .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE "
-                          "PostgreSQL::PostgreSQL)",
-     .display_name = "PostgreSQL"},
-    {.name = "sdl",
-     .vcpkg_port = "sdl3",
-     .cmake_package = "find_package(SDL3 CONFIG REQUIRED)",
-     .cmake_link_target =
-         "target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)",
-     .display_name = "SDL3"},
-    {.name = "cjson",
-     .vcpkg_port = "cjson",
-     .cmake_package = "find_package(cJSON CONFIG REQUIRED)",
-     .cmake_link_target =
-         "target_link_libraries(${PROJECT_NAME} PRIVATE cjson)",
-     .display_name = "cJSON"}};
-static const size_t dependency_count =
-    sizeof(dependencies) / sizeof(dependencies[0]);
+  {
+   .name = "curl",
+   .vcpkg_port = "curl",
+   .cmake_package = "find_package(CURL REQUIRED)",
+   .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE CURL::libcurl)",
+   .display_name = "cURL",
+   },
+  {
+   .name = "sqlite",
+   .vcpkg_port = "sqlite3",
+   .cmake_package = "find_package(unofficial-sqlite3 CONFIG REQUIRED)",
+   .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE "
+                         "unofficial::sqlite3::sqlite3)", .display_name = "SQLite",
+   },
+  { .name = "postgres",
+   .vcpkg_port = "libpq",
+   .cmake_package = "find_package(PostgreSQL REQUIRED)",
+   .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE "
+                         "PostgreSQL::PostgreSQL)", .display_name = "PostgreSQL" },
+  { .name = "sdl",
+   .vcpkg_port = "sdl3",
+   .cmake_package = "find_package(SDL3 CONFIG REQUIRED)",
+   .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)",
+   .display_name = "SDL3" },
+  { .name = "cjson",
+   .vcpkg_port = "cjson",
+   .cmake_package = "find_package(cJSON CONFIG REQUIRED)",
+   .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE cjson)",
+   .display_name = "cJSON" }
+};
+static const size_t dependency_count = sizeof(dependencies) / sizeof(dependencies[0]);
 
 static void release_text_file(TextFile *file) {
   free(file->content);
-  *file = (TextFile){0};
+  *file = (TextFile){ 0 };
 }
 
 static bool read_text_file(const char *path, TextFile *file) {
   FILE *stream = fopen(path, "rb");
   if (!stream) {
-    fprintf(stderr,
-            "Error: Could not open %s. Run this command from the "
-            "generated project directory.\n",
-            path);
+    fprintf(
+      stderr,
+      "Error: Could not open %s. Run this command from the "
+      "generated project directory.\n",
+      path
+    );
     return false;
   }
 
   bool seek_succeeded = fseek(stream, 0, SEEK_END) == 0;
   long file_size = seek_succeeded ? ftell(stream) : -1;
-  seek_succeeded =
-      seek_succeeded && file_size >= 0 && fseek(stream, 0, SEEK_SET) == 0;
+  seek_succeeded = seek_succeeded && file_size >= 0 && fseek(stream, 0, SEEK_SET) == 0;
   if (!seek_succeeded || (uintmax_t)file_size >= (uintmax_t)SIZE_MAX) {
     fclose(stream);
     fprintf(stderr, "Error: Could not read %s.\n", path);
@@ -143,8 +139,7 @@ static bool insert_text(TextFile *file, size_t offset, const char *text) {
 
   memcpy(updated, file->content, offset);
   memcpy(updated + offset, text, text_length);
-  memcpy(updated + offset + text_length, file->content + offset,
-         file->length - offset + 1);
+  memcpy(updated + offset + text_length, file->content + offset, file->length - offset + 1);
 
   free(file->content);
   file->content = updated;
@@ -152,8 +147,7 @@ static bool insert_text(TextFile *file, size_t offset, const char *text) {
   return true;
 }
 
-static bool insert_before(TextFile *file, const char *anchor,
-                          const char *text) {
+static bool insert_before(TextFile *file, const char *anchor, const char *text) {
   char *position = strstr(file->content, anchor);
   if (!position) {
     return false;
@@ -162,17 +156,14 @@ static bool insert_before(TextFile *file, const char *anchor,
   return insert_text(file, (size_t)(position - file->content), text);
 }
 
-static bool configure_cmake_for_dependency(TextFile *cmake,
-                                           const Dependency *dependency,
-                                           bool *changed) {
+static bool configure_cmake_for_dependency(TextFile *cmake, const Dependency *dependency, bool *changed) {
   if (!strstr(cmake->content, dependency->cmake_package)) {
     char package_line[256];
-    int written = snprintf(package_line, sizeof(package_line), "%s\n\n",
-                           dependency->cmake_package);
-    if (written < 0 || (size_t)written >= sizeof(package_line) ||
-        !insert_before(cmake, "add_executable(", package_line)) {
-      fprintf(stderr,
-              "Error: CMakeLists.txt is not a supported generated project.\n");
+    int written = snprintf(package_line, sizeof(package_line), "%s\n\n", dependency->cmake_package);
+    if (
+      written < 0 || (size_t)written >= sizeof(package_line) || !insert_before(cmake, "add_executable(", package_line)
+    ) {
+      fprintf(stderr, "Error: CMakeLists.txt is not a supported generated project.\n");
       return false;
     }
 
@@ -183,17 +174,14 @@ static bool configure_cmake_for_dependency(TextFile *cmake,
     char *target = strstr(cmake->content, "target_include_directories(");
     char *target_end = target ? strchr(target, ')') : nullptr;
     if (!target_end) {
-      fprintf(stderr,
-              "Error: CMakeLists.txt is not a supported generated project.\n");
+      fprintf(stderr, "Error: CMakeLists.txt is not a supported generated project.\n");
       return false;
     }
 
     size_t offset = (size_t)(target_end - cmake->content) + 1;
     char link_line[256];
-    int written = snprintf(link_line, sizeof(link_line), "\n%s",
-                           dependency->cmake_link_target);
-    if (written < 0 || (size_t)written >= sizeof(link_line) ||
-        !insert_text(cmake, offset, link_line)) {
+    int written = snprintf(link_line, sizeof(link_line), "\n%s", dependency->cmake_link_target);
+    if (written < 0 || (size_t)written >= sizeof(link_line) || !insert_text(cmake, offset, link_line)) {
       fprintf(stderr, "Error: Could not update CMakeLists.txt.\n");
       return false;
     }
@@ -239,9 +227,7 @@ static char *find_json_array_end(char *array_start) {
   return nullptr;
 }
 
-static bool add_dependency_to_manifest(TextFile *manifest,
-                                       const Dependency *dependency,
-                                       bool *changed) {
+static bool add_dependency_to_manifest(TextFile *manifest, const Dependency *dependency, bool *changed) {
   char *dependencies = strstr(manifest->content, "\"dependencies\"");
   char *colon = dependencies ? strchr(dependencies, ':') : nullptr;
   if (!colon) {
@@ -265,8 +251,7 @@ static bool add_dependency_to_manifest(TextFile *manifest,
   }
 
   char dependency_entry[128];
-  int written = snprintf(dependency_entry, sizeof(dependency_entry), "\"%s\"",
-                         dependency->vcpkg_port);
+  int written = snprintf(dependency_entry, sizeof(dependency_entry), "\"%s\"", dependency->vcpkg_port);
   if (written < 0 || (size_t)written >= sizeof(dependency_entry)) {
     fprintf(stderr, "Error: Invalid vcpkg dependency name.\n");
     return false;
@@ -278,17 +263,17 @@ static bool add_dependency_to_manifest(TextFile *manifest,
   }
 
   char *insertion_point = array_end;
-  while (insertion_point > array_start + 1 &&
-         isspace((unsigned char)insertion_point[-1])) {
+  while (insertion_point > array_start + 1 && isspace((unsigned char)insertion_point[-1])) {
     --insertion_point;
   }
 
   char insertion[160];
-  written =
-      snprintf(insertion, sizeof(insertion),
-               insertion_point == array_start + 1 ? "\n        \"%s\"\n    "
-                                                  : ",\n        \"%s\"",
-               dependency->vcpkg_port);
+  written = snprintf(
+    insertion,
+    sizeof(insertion),
+    insertion_point == array_start + 1 ? "\n        \"%s\"\n    " : ",\n        \"%s\"",
+    dependency->vcpkg_port
+  );
   if (written < 0 || (size_t)written >= sizeof(insertion)) {
     fprintf(stderr, "Error: Invalid vcpkg dependency name.\n");
     return false;
@@ -319,9 +304,8 @@ static bool add_dependency(const Dependency *dependency) {
     return false;
   }
 
-  bool configured =
-      configure_cmake_for_dependency(&cmake, dependency, &cmake_changed) &&
-      add_dependency_to_manifest(&manifest, dependency, &manifest_changed);
+  bool configured = configure_cmake_for_dependency(&cmake, dependency, &cmake_changed) &&
+                    add_dependency_to_manifest(&manifest, dependency, &manifest_changed);
   if (!configured) {
     release_text_file(&cmake);
     release_text_file(&manifest);
@@ -352,9 +336,7 @@ static bool add_dependency(const Dependency *dependency) {
 }
 
 int handle_add_command(int argc, char *argv[]) {
-  bool is_flag_help =
-      argc == 2 && argv && argv[1] &&
-      (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0);
+  bool is_flag_help = argc == 2 && argv && argv[1] && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0);
   if (argc == 2 && is_flag_help) {
     print_add_command_help();
     return EXIT_SUCCESS;
@@ -404,15 +386,17 @@ void print_add_command_help() {
   }
 
   for (size_t i = 0; i < dependency_count; i++) {
-    println("  " COLORIZE(COLOR_CYAN, "%-*s") "  Add %s via vcpkg",
-            (int)max_dependency_name_length, dependencies[i].name,
-            dependencies[i].display_name);
+    println(
+      "  " COLORIZE(COLOR_CYAN, "%-*s") "  Add %s via vcpkg",
+      (int)max_dependency_name_length,
+      dependencies[i].name,
+      dependencies[i].display_name
+    );
   }
 
   println("");
   println(BOLD("Options:"));
-  println("  " COLORIZE(COLOR_CYAN,
-                        "-h, --help") "    Show this help message and exit");
+  println("  " COLORIZE(COLOR_CYAN, "-h, --help") "    Show this help message and exit");
   println("");
   println(BOLD("Example:"));
   println("  %s add curl", PROJECT_NAME);
