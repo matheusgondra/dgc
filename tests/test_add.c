@@ -227,6 +227,44 @@ static void test_add_sdl_updates_project_and_is_idempotent(void) {
   TEST_ASSERT_EQUAL_size_t(1u, dependency_count);
 }
 
+static void test_add_cjson_updates_project_and_is_idempotent(void) {
+  char *argv[] = {"add", "cjson", nullptr};
+
+  int first_status = EXIT_FAILURE;
+  int second_status = EXIT_FAILURE;
+
+  bool generated = create_test_project();
+
+  TEST_ASSERT_TRUE(generated);
+
+  bool first_invoked =
+      generated && invoke_add_in_project(2, argv, &first_status);
+  bool second_invoked =
+      first_invoked && invoke_add_in_project(2, argv, &second_status);
+
+  TEST_ASSERT_TRUE(first_invoked);
+  TEST_ASSERT_TRUE(second_invoked);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, first_status);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, second_status);
+
+  size_t package_count = 0;
+  size_t link_count = 0;
+  size_t dependency_count = 0;
+
+  test_project_file_count_occurrences(generated_project_name, "CMakeLists.txt",
+                                      "find_package(cJSON CONFIG REQUIRED)",
+                                      &package_count);
+  test_project_file_count_occurrences(
+      generated_project_name, "CMakeLists.txt",
+      "target_link_libraries(${PROJECT_NAME} PRIVATE cjson)", &link_count);
+  test_project_file_count_occurrences(generated_project_name, "vcpkg.json",
+                                      "\"cjson\"", &dependency_count);
+
+  TEST_ASSERT_EQUAL_size_t(1u, package_count);
+  TEST_ASSERT_EQUAL_size_t(1u, link_count);
+  TEST_ASSERT_EQUAL_size_t(1u, dependency_count);
+}
+
 static void test_add_help_and_invalid_arguments(void) {
   char *help_argv[] = {"add", "--help", nullptr};
   char *unknown_argv[] = {"add", "unknown", nullptr};
@@ -259,6 +297,7 @@ void run_add_command_tests(void) {
   RUN_TEST(test_add_curl_preserves_existing_vcpkg_dependencies);
   RUN_TEST(test_add_sqlite_updates_project_and_is_idempotent);
   RUN_TEST(test_add_postgres_updates_project_and_is_idempotent);
+  RUN_TEST(test_add_cjson_updates_project_and_is_idempotent);
   RUN_TEST(test_add_rejects_unsupported_dependency);
   RUN_TEST(test_add_sdl_updates_project_and_is_idempotent);
   RUN_TEST(test_add_help_and_invalid_arguments);
