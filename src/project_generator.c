@@ -1,11 +1,11 @@
 #include "project_generator.h"
-#include "colors.h"
-#include "templates.h"
-#include "utils.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "colors.h"
+#include "templates.h"
+#include "utils.h"
 
 #ifdef _WIN32
 
@@ -34,8 +34,7 @@ static string_t path_join(const string_t *dir, const string_t *file) {
 
   int needed = snprintf(nullptr, 0, "%s/%s", dir_str, file_str);
   if (needed <= 0 || (uintmax_t)needed > UINT32_MAX) {
-    fprintf(stderr, "Error: Invalid or too long path for \"%s/%s\"\n", dir_str,
-            file_str);
+    fprintf(stderr, "Error: Invalid or too long path for \"%s/%s\"\n", dir_str, file_str);
     return STRING_EMPTY;
   }
 
@@ -89,15 +88,12 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
     return false;
   }
 
-  const char *subdirs_with_string[] = {"include", "include/dgc", "src",
-                                       "src/dgc"};
-  const char *subdirs_without_string[] = {"include", "src"};
-  const char **subdirs =
-      options.with_string_api ? subdirs_with_string : subdirs_without_string;
-  const size_t subdir_count =
-      options.with_string_api
-          ? sizeof(subdirs_with_string) / sizeof(subdirs_with_string[0])
-          : sizeof(subdirs_without_string) / sizeof(subdirs_without_string[0]);
+  const char *subdirs_with_string[] = { "include", "include/dgc", "src", "src/dgc" };
+  const char *subdirs_without_string[] = { "include", "src" };
+  const char **subdirs = options.with_string_api ? subdirs_with_string : subdirs_without_string;
+  const size_t subdir_count = options.with_string_api
+                                ? sizeof(subdirs_with_string) / sizeof(subdirs_with_string[0])
+                                : sizeof(subdirs_without_string) / sizeof(subdirs_without_string[0]);
 
   for (size_t i = 0; i < subdir_count; ++i) {
     string_t subdir = string_from(subdirs[i]);
@@ -112,17 +108,17 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
   }
 
   const ProjectFile files[] = {
-      {"vcpkg.json", PROJECT_TEMPLATE_VCPKG, false},
-      {"CMakeLists.txt", PROJECT_TEMPLATE_CMAKE_LISTS, false},
-      {"CMakePresets.json", PROJECT_TEMPLATE_CMAKE_PRESETS, false},
-      {"include/dgc/string.h", PROJECT_TEMPLATE_STRING_HEADER, true},
-      {"src/dgc/string.c", PROJECT_TEMPLATE_STRING_SOURCE, true},
-      {"src/main.c",
-       options.with_string_api ? PROJECT_TEMPLATE_MAIN_WITH_STRING
-                               : PROJECT_TEMPLATE_MAIN_WITHOUT_STRING,
-       false},
-      {".gitignore", PROJECT_TEMPLATE_GITIGNORE, false},
-      {"README.md", PROJECT_TEMPLATE_README, false}};
+    { "vcpkg.json",           PROJECT_TEMPLATE_VCPKG,                                                    false },
+    { "CMakeLists.txt",       PROJECT_TEMPLATE_CMAKE_LISTS,                                              false },
+    { "CMakePresets.json",    PROJECT_TEMPLATE_CMAKE_PRESETS,                                            false },
+    { "include/dgc/string.h", PROJECT_TEMPLATE_STRING_HEADER,                                            true  },
+    { "src/dgc/string.c",     PROJECT_TEMPLATE_STRING_SOURCE,                                            true  },
+    { "src/main.c",
+     options.with_string_api ? PROJECT_TEMPLATE_MAIN_WITH_STRING : PROJECT_TEMPLATE_MAIN_WITHOUT_STRING,
+     false                                                                                                     },
+    { ".gitignore",           PROJECT_TEMPLATE_GITIGNORE,                                                false },
+    { "README.md",            PROJECT_TEMPLATE_README,                                                   false }
+  };
   const size_t file_count = sizeof(files) / sizeof(files[0]);
   size_t generated_file_count = 0;
   for (size_t i = 0; i < file_count; ++i) {
@@ -138,9 +134,7 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
 
     string_t relative_path = string_from(files[i].relative_path);
     string_t full_file = path_join(project_name, &relative_path);
-    bool write_result =
-        write_template_file(&full_file, files[i].template_id, project_name,
-                            options.with_string_api);
+    bool write_result = write_template_file(&full_file, files[i].template_id, project_name, options.with_string_api);
 
     string_free(&full_file);
     string_free(&relative_path);
@@ -157,8 +151,7 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
       continue;
     }
 
-    const char *branch =
-        printed_file_count + 1 == generated_file_count ? "└──" : "├──";
+    const char *branch = printed_file_count + 1 == generated_file_count ? "└──" : "├──";
     println("  %s %s", branch, files[i].relative_path);
     printed_file_count++;
   }
