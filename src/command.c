@@ -1,8 +1,8 @@
 #include "command.h"
+#include <string.h>
 #include "commands/add.h"
 #include "commands/new.h"
 #include "dgc/string.h"
-#include <string.h>
 
 constexpr size_t COMMAND_COUNT = 2;
 
@@ -14,18 +14,20 @@ static void ensure_commands_initialized() {
     return;
   }
 
-  commands[0] =
-      (Command){.name = string_from("new"),
-                .description = string_from("Create a new C23 project"),
-                .usage = string_from("[options] <project_name>"),
-                .handler = handle_new_command,
-                .help_handler = print_new_command_help};
-  commands[1] =
-      (Command){.name = string_from("add"),
-                .description = string_from("Add a dependency to the project"),
-                .usage = string_from("[options] <dependency>"),
-                .handler = handle_add_command,
-                .help_handler = print_add_command_help};
+  commands[0] = (Command){
+    .name = string_from("new"),
+    .description = string_from("Create a new C23 project"),
+    .usage = string_from("[options] <project_name>"),
+    .handler = handle_new_command,
+    .help_handler = print_new_command_help,
+  };
+  commands[1] = (Command){
+    .name = string_from("add"),
+    .description = string_from("Add a dependency to the project"),
+    .usage = string_from("[options] <dependency>"),
+    .handler = handle_add_command,
+    .help_handler = print_add_command_help,
+  };
 
   commands_initialized = true;
 }

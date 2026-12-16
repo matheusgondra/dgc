@@ -9,8 +9,7 @@ static void test_command_find_returns_new_command(void) {
 
   TEST_ASSERT_NOT_NULL(command);
   TEST_ASSERT_EQUAL_STRING("new", command->name.chars);
-  TEST_ASSERT_EQUAL_STRING("Create a new C23 project",
-                           command->description.chars);
+  TEST_ASSERT_EQUAL_STRING("Create a new C23 project", command->description.chars);
   TEST_ASSERT_EQUAL_STRING("[options] <project_name>", command->usage.chars);
   TEST_ASSERT_TRUE(command->handler != nullptr);
   TEST_ASSERT_TRUE(command->help_handler != nullptr);
@@ -23,8 +22,7 @@ static void test_command_find_returns_add_command(void) {
 
   TEST_ASSERT_NOT_NULL(command);
   TEST_ASSERT_EQUAL_STRING("add", command->name.chars);
-  TEST_ASSERT_EQUAL_STRING("Add a dependency to the project",
-                           command->description.chars);
+  TEST_ASSERT_EQUAL_STRING("Add a dependency to the project", command->description.chars);
   TEST_ASSERT_EQUAL_STRING("[options] <dependency>", command->usage.chars);
   TEST_ASSERT_TRUE(command->handler != nullptr);
   TEST_ASSERT_TRUE(command->help_handler != nullptr);
@@ -71,8 +69,7 @@ static void test_command_shutdown_is_idempotent_and_reinitializes(void) {
   command_shutdown();
 
   const Command *after_shutdown = command_find(&name);
-  bool reinitialized =
-      after_shutdown && string_equals_cstr(&after_shutdown->name, "new");
+  bool reinitialized = after_shutdown && string_equals_cstr(&after_shutdown->name, "new");
   string_free(&name);
 
   TEST_ASSERT_TRUE(found_before_shutdown);

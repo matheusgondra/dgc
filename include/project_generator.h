@@ -7,5 +7,4 @@ typedef struct {
   bool with_string_api;
 } ProjectOptions;
 
-[[nodiscard]] bool generate_project(const string_t *project_name,
-                                    ProjectOptions options);
+[[nodiscard]] bool generate_project(const string_t *project_name, ProjectOptions options);

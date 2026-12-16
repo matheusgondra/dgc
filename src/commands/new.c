@@ -1,28 +1,28 @@
 #include "commands/new.h"
+#include <getopt.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "colors.h"
 #include "command.h"
 #include "dgc/string.h"
 #include "project_generator.h"
 #include "utils.h"
-#include <getopt.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
 
 typedef struct {
   string_t project_name;
   ProjectOptions project_options;
 } NewOptions;
 
-static bool parse_new_options(int argc, char *argv[], NewOptions *opts,
-                              bool *help_requested) {
+static bool parse_new_options(int argc, char *argv[], NewOptions *opts, bool *help_requested) {
   constexpr uint32_t OPTION_STRING = 1000;
 
   static const struct option long_opts[] = {
-      {"help", no_argument, nullptr, 'h'},
-      {"force", no_argument, nullptr, 'f'},
-      {"string", no_argument, nullptr, OPTION_STRING},
-      {nullptr, 0, nullptr, 0}};
+    { "help",   no_argument, nullptr, 'h'           },
+    { "force",  no_argument, nullptr, 'f'           },
+    { "string", no_argument, nullptr, OPTION_STRING },
+    { nullptr,  0,           nullptr, 0             }
+  };
 
   *opts = (NewOptions){.project_name = STRING_EMPTY,
                        .project_options = {
@@ -37,19 +37,19 @@ static bool parse_new_options(int argc, char *argv[], NewOptions *opts,
   int opt = -1;
   while ((opt = getopt_long(argc, argv, "+hf", long_opts, nullptr)) != -1) {
     switch (opt) {
-    case 'h':
-      *help_requested = true;
-      return true;
+      case 'h':
+        *help_requested = true;
+        return true;
 
-    case 'f':
-      opts->project_options.force = true;
-      break;
-    case OPTION_STRING:
-      opts->project_options.with_string_api = true;
-      break;
-    default:
-      fprintf(stderr, "Error: Unknown option in new command\n");
-      return false;
+      case 'f':
+        opts->project_options.force = true;
+        break;
+      case OPTION_STRING:
+        opts->project_options.with_string_api = true;
+        break;
+      default:
+        fprintf(stderr, "Error: Unknown option in new command\n");
+        return false;
     }
   }
 
@@ -111,12 +111,9 @@ void print_new_command_help() {
   println("  %s", description);
   println("");
   println(BOLD("Options:"));
-  println("  " COLOR_CYAN "--string" COLOR_RESET
-          "       Include the string_t API");
-  println("  " COLOR_CYAN "-f, --force" COLOR_RESET
-          "    Overwrite if directory already exists");
-  println("  " COLOR_CYAN "-h, --help" COLOR_RESET
-          "     Display this help message and exit");
+  println("  " COLOR_CYAN "--string" COLOR_RESET "       Include the string_t API");
+  println("  " COLOR_CYAN "-f, --force" COLOR_RESET "    Overwrite if directory already exists");
+  println("  " COLOR_CYAN "-h, --help" COLOR_RESET "     Display this help message and exit");
   println("");
   println(BOLD("Examples:"));
   println("  %s new my_awesome_project", PROJECT_NAME);
