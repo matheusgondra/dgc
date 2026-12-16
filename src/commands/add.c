@@ -46,6 +46,13 @@ static const Dependency dependencies[] = {
       .cmake_package = "find_package(PostgreSQL REQUIRED)",
       .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE PostgreSQL::PostgreSQL)",
       .display_name = "PostgreSQL"
+    },
+    {
+      .name = "sdl",
+      .vcpkg_port = "sdl3",
+      .cmake_package = "find_package(SDL3 CONFIG REQUIRED)",
+      .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)",
+      .display_name = "SDL3"
     }
 };
 static const size_t dependency_count = sizeof(dependencies) / sizeof(dependencies[0]);
