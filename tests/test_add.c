@@ -17,8 +17,8 @@ static bool create_test_project(void) {
 
 static bool invoke_add_in_project(int argc, char *argv[], int *status) {
   char original_directory[1024];
-  if (!status || !test_current_directory(original_directory,
-                                         sizeof(original_directory))) {
+  if (!status ||
+      !test_current_directory(original_directory, sizeof(original_directory))) {
     return false;
   }
 
@@ -50,8 +50,7 @@ static void test_add_curl_updates_project_and_is_idempotent(void) {
       "target_link_libraries(${PROJECT_NAME} PRIVATE CURL::libcurl)",
       &link_line_count);
   bool dependency_count_read = test_project_file_count_occurrences(
-      generated_project_name, "vcpkg.json", "\"curl\"",
-      &curl_dependency_count);
+      generated_project_name, "vcpkg.json", "\"curl\"", &curl_dependency_count);
 
   TEST_ASSERT_TRUE(generated);
   TEST_ASSERT_TRUE(first_invoked);
@@ -77,8 +76,8 @@ static void test_add_rejects_unsupported_dependency(void) {
   TEST_ASSERT_EQUAL_INT(EXIT_FAILURE, status);
   TEST_ASSERT_FALSE(test_project_file_contains(
       generated_project_name, "CMakeLists.txt", "find_package(CURL REQUIRED)"));
-  TEST_ASSERT_FALSE(
-      test_project_file_contains(generated_project_name, "vcpkg.json", "\"curl\""));
+  TEST_ASSERT_FALSE(test_project_file_contains(generated_project_name,
+                                               "vcpkg.json", "\"curl\""));
 }
 
 static void test_add_curl_preserves_existing_vcpkg_dependencies(void) {
@@ -86,11 +85,10 @@ static void test_add_curl_preserves_existing_vcpkg_dependencies(void) {
   int status = EXIT_FAILURE;
   bool generated = create_test_project();
   bool manifest_written =
-      generated && test_project_file_write(
-                       generated_project_name, "vcpkg.json",
-                       "{\n    \"dependencies\": [\"fmt\"]\n}\n");
-  bool invoked =
-      manifest_written && invoke_add_in_project(2, argv, &status);
+      generated &&
+      test_project_file_write(generated_project_name, "vcpkg.json",
+                              "{\n    \"dependencies\": [\"fmt\"]\n}\n");
+  bool invoked = manifest_written && invoke_add_in_project(2, argv, &status);
 
   TEST_ASSERT_TRUE(generated);
   TEST_ASSERT_TRUE(manifest_written);
@@ -134,8 +132,7 @@ static void test_add_sqlite_updates_project_and_is_idempotent(void) {
       generated_project_name, "vcpkg.json", "\"sqlite3\"",
       &sqlite_dependency_count);
   bool curl_dependency_count_read = test_project_file_count_occurrences(
-      generated_project_name, "vcpkg.json", "\"curl\"",
-      &curl_dependency_count);
+      generated_project_name, "vcpkg.json", "\"curl\"", &curl_dependency_count);
 
   TEST_ASSERT_TRUE(generated);
   TEST_ASSERT_TRUE(curl_invoked);
@@ -159,13 +156,13 @@ static void test_add_postgres_updates_project_and_is_idempotent(void) {
 
   int first_status = EXIT_FAILURE;
   int second_status = EXIT_FAILURE;
-  
+
   bool generated = create_test_project();
   bool first_invoked =
       generated && invoke_add_in_project(2, argv, &first_status);
   bool second_invoked =
       first_invoked && invoke_add_in_project(2, argv, &second_status);
-      
+
   size_t package_count = 0;
   size_t link_count = 0;
   size_t dependency_count = 0;
@@ -187,6 +184,44 @@ static void test_add_postgres_updates_project_and_is_idempotent(void) {
   TEST_ASSERT_TRUE(package_count_read);
   TEST_ASSERT_TRUE(link_count_read);
   TEST_ASSERT_TRUE(dependency_count_read);
+  TEST_ASSERT_EQUAL_size_t(1u, package_count);
+  TEST_ASSERT_EQUAL_size_t(1u, link_count);
+  TEST_ASSERT_EQUAL_size_t(1u, dependency_count);
+}
+
+static void test_add_sdl_updates_project_and_is_idempotent(void) {
+  char *argv[] = {"add", "sdl", nullptr};
+
+  int first_status = EXIT_FAILURE;
+  int second_status = EXIT_FAILURE;
+
+  bool generated = create_test_project();
+
+  TEST_ASSERT_TRUE(generated);
+
+  bool first_invoked =
+      generated && invoke_add_in_project(2, argv, &first_status);
+  bool second_invoked =
+      first_invoked && invoke_add_in_project(2, argv, &second_status);
+
+  TEST_ASSERT_TRUE(first_invoked);
+  TEST_ASSERT_TRUE(second_invoked);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, first_status);
+  TEST_ASSERT_EQUAL_INT(EXIT_SUCCESS, second_status);
+
+  size_t package_count = 0;
+  size_t link_count = 0;
+  size_t dependency_count = 0;
+
+  test_project_file_count_occurrences(generated_project_name, "CMakeLists.txt",
+                                      "find_package(SDL3 CONFIG REQUIRED)",
+                                      &package_count);
+  test_project_file_count_occurrences(
+      generated_project_name, "CMakeLists.txt",
+      "target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)", &link_count);
+  test_project_file_count_occurrences(generated_project_name, "vcpkg.json",
+                                      "\"sdl3\"", &dependency_count);
+
   TEST_ASSERT_EQUAL_size_t(1u, package_count);
   TEST_ASSERT_EQUAL_size_t(1u, link_count);
   TEST_ASSERT_EQUAL_size_t(1u, dependency_count);
@@ -225,5 +260,6 @@ void run_add_command_tests(void) {
   RUN_TEST(test_add_sqlite_updates_project_and_is_idempotent);
   RUN_TEST(test_add_postgres_updates_project_and_is_idempotent);
   RUN_TEST(test_add_rejects_unsupported_dependency);
+  RUN_TEST(test_add_sdl_updates_project_and_is_idempotent);
   RUN_TEST(test_add_help_and_invalid_arguments);
 }
