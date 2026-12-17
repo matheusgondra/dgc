@@ -1,10 +1,11 @@
 #include "command.h"
 #include <string.h>
 #include "commands/add.h"
+#include "commands/build.h"
 #include "commands/new.h"
 #include "dgc/string.h"
 
-constexpr size_t COMMAND_COUNT = 2;
+constexpr size_t COMMAND_COUNT = 3;
 
 static Command commands[COMMAND_COUNT];
 static bool commands_initialized = false;
@@ -27,6 +28,13 @@ static void ensure_commands_initialized() {
     .usage = string_from("[options] <dependency>"),
     .handler = handle_add_command,
     .help_handler = print_add_command_help,
+  };
+  commands[2] = (Command){
+    .name = string_from("build"),
+    .description = string_from("Build the project using CMake"),
+    .usage = string_from("[--preset gcc|clang]"),
+    .handler = handle_build_command,
+    .help_handler = print_build_command_help,
   };
 
   commands_initialized = true;

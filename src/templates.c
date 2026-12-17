@@ -1,6 +1,7 @@
 #include "templates.h"
 #include <stdio.h>
 #include <string.h>
+#include "utils.h"
 
 static const char template_cmake_lists[] = {
 #embed "templates/cmake-lists.template"
@@ -72,7 +73,7 @@ static const EmbeddedTemplate template_catalog[] = {
   { PROJECT_TEMPLATE_GITIGNORE,           template_gitignore           },
   { PROJECT_TEMPLATE_README,              template_readme              }
 };
-static const size_t template_catalog_size = sizeof(template_catalog) / sizeof(template_catalog[0]);
+static const size_t template_catalog_size = countof(template_catalog);
 
 static const char *find_template(ProjectTemplate id) {
   for (size_t i = 0; i < template_catalog_size; ++i) {

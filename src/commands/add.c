@@ -53,7 +53,7 @@ static const Dependency dependencies[] = {
    .cmake_link_target = "target_link_libraries(${PROJECT_NAME} PRIVATE cjson)",
    .display_name = "cJSON" }
 };
-static const size_t dependency_count = sizeof(dependencies) / sizeof(dependencies[0]);
+static const size_t dependency_count = countof(dependencies);
 
 static void release_text_file(TextFile *file) {
   free(file->content);
@@ -348,7 +348,8 @@ int handle_add_command(int argc, char *argv[]) {
   }
 
   const Dependency *dependency = nullptr;
-  for (size_t i = 0; i < sizeof(dependencies) / sizeof(dependencies[0]); ++i) {
+  const size_t dependency_count = countof(dependencies);
+  for (size_t i = 0; i < dependency_count; i++) {
     if (strcmp(argv[1], dependencies[i].name) == 0) {
       dependency = &dependencies[i];
       break;
