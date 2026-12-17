@@ -17,7 +17,7 @@ O `dgc` é uma ferramenta de linha de comando (CLI) moderna e leve escrita em **
 
 - [X] Opção para gerar um projeto sem a API de strings `string_t`.
 - [ ] Opção para gerar um projeto com uma API de servidor HTTP.
-- [ ] Compilar projetos usando o `dgc`.
+- [X] Compilar projetos usando o `dgc`.
 - [X] Adicionar dependências do vcpkg usando o `dgc`.
 
 ## Pré-requisitos
@@ -77,9 +77,16 @@ cd meu_projeto_c23
 dgc add curl
 ```
 
+Compile o projeto a partir da pasta raiz. O preset padrão é `gcc`; use `--preset clang` para selecionar o Clang:
+```bash
+dgc build
+dgc build --preset clang
+```
+
 ### Comandos
 - `new [opções] <nome_do_projeto>`: Cria um novo projeto em C23.
 - `add <dependencia>`: Adiciona a dependência via vcpkg no projeto e configura o CMakeList.txt
+- `build [--preset gcc|clang]`: Configura e compila o projeto usando o CMake.
 
 ## Licença
 Este projeto é de código aberto e está disponível sob a Licença MIT.
