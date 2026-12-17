@@ -7,14 +7,6 @@
 
 static char generated_project_name[64];
 
-static bool create_test_project(void) {
-  string_t name = string_from(generated_project_name);
-  ProjectOptions options = { .force = false, .with_string_api = false };
-  bool generated = generate_project(&name, options);
-  string_free(&name);
-  return generated;
-}
-
 static bool invoke_add_in_project(int argc, char *argv[], int *status) {
   char original_directory[1024];
   if (!status || !test_current_directory(original_directory, sizeof(original_directory))) {
@@ -33,7 +25,7 @@ static void test_add_curl_updates_project_and_is_idempotent(void) {
   char *argv[] = { "add", "curl", nullptr };
   int first_status = EXIT_FAILURE;
   int second_status = EXIT_FAILURE;
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
   bool first_invoked = generated && invoke_add_in_project(2, argv, &first_status);
   bool second_invoked = first_invoked && invoke_add_in_project(2, argv, &second_status);
   size_t package_line_count = 0;
@@ -67,7 +59,7 @@ static void test_add_curl_updates_project_and_is_idempotent(void) {
 static void test_add_rejects_unsupported_dependency(void) {
   char *argv[] = { "add", "openssl", nullptr };
   int status = EXIT_SUCCESS;
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
   bool invoked = generated && invoke_add_in_project(2, argv, &status);
 
   TEST_ASSERT_TRUE(generated);
@@ -82,7 +74,7 @@ static void test_add_rejects_unsupported_dependency(void) {
 static void test_add_curl_preserves_existing_vcpkg_dependencies(void) {
   char *argv[] = { "add", "curl", nullptr };
   int status = EXIT_FAILURE;
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
   bool manifest_written =
     generated &&
     test_project_file_write(generated_project_name, "vcpkg.json", "{\n    \"dependencies\": [\"fmt\"]\n}\n");
@@ -102,7 +94,7 @@ static void test_add_sqlite_updates_project_and_is_idempotent(void) {
   int curl_status = EXIT_FAILURE;
   int first_sqlite_status = EXIT_FAILURE;
   int second_sqlite_status = EXIT_FAILURE;
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
   bool curl_invoked = generated && invoke_add_in_project(2, curl_argv, &curl_status);
   bool first_sqlite_invoked = curl_invoked && invoke_add_in_project(2, sqlite_argv, &first_sqlite_status);
   bool second_sqlite_invoked = first_sqlite_invoked && invoke_add_in_project(2, sqlite_argv, &second_sqlite_status);
@@ -148,7 +140,7 @@ static void test_add_postgres_updates_project_and_is_idempotent(void) {
   int first_status = EXIT_FAILURE;
   int second_status = EXIT_FAILURE;
 
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
   bool first_invoked = generated && invoke_add_in_project(2, argv, &first_status);
   bool second_invoked = first_invoked && invoke_add_in_project(2, argv, &second_status);
 
@@ -186,7 +178,7 @@ static void test_add_sdl_updates_project_and_is_idempotent(void) {
   int first_status = EXIT_FAILURE;
   int second_status = EXIT_FAILURE;
 
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
 
   TEST_ASSERT_TRUE(generated);
 
@@ -221,7 +213,7 @@ static void test_add_cjson_updates_project_and_is_idempotent(void) {
   int first_status = EXIT_FAILURE;
   int second_status = EXIT_FAILURE;
 
-  bool generated = create_test_project();
+  bool generated = test_create_test_project(generated_project_name);
 
   TEST_ASSERT_TRUE(generated);
 

@@ -16,3 +16,4 @@ bool test_project_file_count_occurrences(
 bool test_project_file_write(const char *project_name, const char *relative_path, const char *content);
 bool test_current_directory(char *buffer, size_t buffer_size);
 bool test_change_directory(const char *path);
+bool test_create_test_project(const char *project_name);

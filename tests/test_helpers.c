@@ -3,6 +3,9 @@
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include "dgc/string.h"
+#include "project_generator.h"
+#include "utils.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -65,13 +68,15 @@ bool test_project_cleanup(const char *project_name) {
     return false;
   }
 
-  for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); ++i) {
+  const size_t file_count = countof(files);
+  for (size_t i = 0; i < file_count; i++) {
     if (!remove_project_entry(project_name, files[i], false)) {
       return false;
     }
   }
 
-  for (size_t i = 0; i < sizeof(directories) / sizeof(directories[0]); ++i) {
+  const size_t directory_count = countof(directories);
+  for (size_t i = 0; i < directory_count; i++) {
     if (!remove_project_entry(project_name, directories[i], true)) {
       return false;
     }
@@ -190,4 +195,12 @@ bool test_current_directory(char *buffer, size_t buffer_size) {
 
 bool test_change_directory(const char *path) {
   return path && TEST_CHDIR(path) == 0;
+}
+
+bool test_create_test_project(const char *generated_project_name) {
+  string_t name = string_from(generated_project_name);
+  ProjectOptions options = { .force = false, .with_string_api = false };
+  bool generated = generate_project(&name, options);
+  string_free(&name);
+  return generated;
 }
