@@ -24,6 +24,7 @@ add_library(${PROJECT_NAME}_core STATIC
     src/commands/add.c
     src/commands/build.c
     src/commands/new.c
+    src/commands/run.c
     src/dgc/string.c
 )
 
@@ -97,6 +98,7 @@ add_executable(dgc_tests
     tests/commands/test_add.c
     tests/commands/test_build.c
     tests/commands/test_new.c
+    tests/commands/test_run.c
     tests/test_command.c
     tests/test_helpers.c
     tests/test_project_generator.c
@@ -111,6 +113,8 @@ target_compile_options(dgc_test_cmake PRIVATE
     -Wsign-conversion
     -Werror
 )
+
+add_executable(dgc_test_run_program tests/fake_run_program.c)
 
 target_compile_features(dgc_tests PRIVATE c_std_23)
 set_target_properties(dgc_tests PROPERTIES
@@ -127,9 +131,10 @@ target_include_directories(dgc_tests PRIVATE
 
 target_compile_definitions(dgc_tests PRIVATE
     DGC_TEST_CMAKE_DIR="$<TARGET_FILE_DIR:dgc_test_cmake>"
+    DGC_TEST_RUN_PROGRAM="$<TARGET_FILE:dgc_test_run_program>"
 )
 
-add_dependencies(dgc_tests dgc_test_cmake)
+add_dependencies(dgc_tests dgc_test_cmake dgc_test_run_program)
 
 target_link_libraries(dgc_tests PRIVATE
     ${PROJECT_NAME}_core
