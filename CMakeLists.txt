@@ -22,6 +22,7 @@ add_library(${PROJECT_NAME}_core STATIC
     src/templates.c
     src/command.c
     src/commands/add.c
+    src/commands/build.c
     src/commands/new.c
     src/dgc/string.c
 )
@@ -92,12 +93,23 @@ enable_testing()
 add_executable(dgc_tests
     tests/main.c
     tests/test_cli.c
-    tests/test_add.c
+    tests/dgc/test_string.c
+    tests/commands/test_add.c
+    tests/commands/test_build.c
+    tests/commands/test_new.c
     tests/test_command.c
     tests/test_helpers.c
-    tests/test_new.c
-    tests/test_string.c
     tests/test_project_generator.c
+)
+
+add_executable(dgc_test_cmake tests/fake_cmake.c)
+set_target_properties(dgc_test_cmake PROPERTIES OUTPUT_NAME cmake)
+target_compile_features(dgc_test_cmake PRIVATE c_std_23)
+target_compile_options(dgc_test_cmake PRIVATE
+    -Wall
+    -Wextra
+    -Wsign-conversion
+    -Werror
 )
 
 target_compile_features(dgc_tests PRIVATE c_std_23)
@@ -110,7 +122,14 @@ set_target_properties(dgc_tests PROPERTIES
 target_include_directories(dgc_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/suites"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests"
 )
+
+target_compile_definitions(dgc_tests PRIVATE
+    DGC_TEST_CMAKE_DIR="$<TARGET_FILE_DIR:dgc_test_cmake>"
+)
+
+add_dependencies(dgc_tests dgc_test_cmake)
 
 target_link_libraries(dgc_tests PRIVATE
     ${PROJECT_NAME}_core

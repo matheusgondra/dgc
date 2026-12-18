@@ -91,9 +91,7 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
   const char *subdirs_with_string[] = { "include", "include/dgc", "src", "src/dgc" };
   const char *subdirs_without_string[] = { "include", "src" };
   const char **subdirs = options.with_string_api ? subdirs_with_string : subdirs_without_string;
-  const size_t subdir_count = options.with_string_api
-                                ? sizeof(subdirs_with_string) / sizeof(subdirs_with_string[0])
-                                : sizeof(subdirs_without_string) / sizeof(subdirs_without_string[0]);
+  const size_t subdir_count = options.with_string_api ? countof(subdirs_with_string) : countof(subdirs_without_string);
 
   for (size_t i = 0; i < subdir_count; ++i) {
     string_t subdir = string_from(subdirs[i]);
@@ -119,7 +117,7 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
     { ".gitignore",           PROJECT_TEMPLATE_GITIGNORE,                                                false },
     { "README.md",            PROJECT_TEMPLATE_README,                                                   false }
   };
-  const size_t file_count = sizeof(files) / sizeof(files[0]);
+  const size_t file_count = countof(files);
   size_t generated_file_count = 0;
   for (size_t i = 0; i < file_count; ++i) {
     if (options.with_string_api || !files[i].requires_string_api) {
@@ -159,9 +157,9 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
   println("");
   println(COLORIZE(COLOR_GREEN, "✨ Project successfully created!"));
   println("👉 Next steps:");
-  println("   cd %s", project_name_cstr);
-  println("   cmake --preset default");
-  println("   cmake --build --preset default");
+  println("     cd %s", project_name_cstr);
+  println("     dgc build");
+  println("     ./build/%s", project_name_cstr);
   println("");
 
   return true;

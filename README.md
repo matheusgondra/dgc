@@ -17,7 +17,7 @@
 
 - [X] Option to generate a project without the `string_t` string API.
 - [ ] Option to generate a project with an HTTP server API.
-- [ ] Build projects using `dgc`.
+- [X] Build projects using `dgc`.
 - [X] Add vcpkg dependencies using `dgc`.
 
 ## Prerequisites
@@ -77,9 +77,16 @@ cd my_awesome_project
 dgc add curl
 ```
 
+Build the project from its root directory. The default preset is `gcc`; use `--preset clang` to select Clang:
+```bash
+dgc build
+dgc build --preset clang
+```
+
 ### Commands
 - `new [options] <project_name>`: Create a new C23 project.
 - `add <dependency>`: Adds a dependency to the project via vcpkg and configures `CMakeLists.txt`.
+- `build [--preset gcc|clang]`: Configure and build the project using CMake.
 
 ## License
 This project is open-source and available under the MIT License.

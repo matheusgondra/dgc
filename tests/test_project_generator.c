@@ -2,6 +2,7 @@
 #include "project_generator.h"
 #include "suites.h"
 #include "unity.h"
+#include "utils.h"
 
 static char generated_project_name[64];
 
@@ -74,7 +75,7 @@ void test_generate_project_check_created_files(void) {
   const char *expected_files[] = {
     "CMakePresets.json", "CMakeLists.txt", "vcpkg.json", ".gitignore", "README.md", "src/main.c",
   };
-  size_t expected_file_count = sizeof(expected_files) / sizeof(expected_files[0]);
+  size_t expected_file_count = countof(expected_files);
 
   string_free(&valid_project_name);
   TEST_ASSERT_TRUE(result);
