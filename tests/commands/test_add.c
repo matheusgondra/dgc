@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include "commands/add.h"
 #include "helpers/test_helpers.h"
-#include "project_generator.h"
 #include "suites.h"
 #include "unity.h"
 

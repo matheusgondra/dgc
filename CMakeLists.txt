@@ -93,11 +93,11 @@ enable_testing()
 add_executable(dgc_tests
     tests/main.c
     tests/test_cli.c
-    tests/test_add.c
-    tests/test_build.c
+    tests/commands/test_add.c
+    tests/commands/test_build.c
+    tests/commands/test_new.c
     tests/test_command.c
     tests/test_helpers.c
-    tests/test_new.c
     tests/test_string.c
     tests/test_project_generator.c
 )
@@ -122,6 +122,7 @@ set_target_properties(dgc_tests PROPERTIES
 target_include_directories(dgc_tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/tests/suites"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests"
 )
 
 target_compile_definitions(dgc_tests PRIVATE
