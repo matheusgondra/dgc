@@ -93,12 +93,12 @@ enable_testing()
 add_executable(dgc_tests
     tests/main.c
     tests/test_cli.c
+    tests/dgc/test_string.c
     tests/commands/test_add.c
     tests/commands/test_build.c
     tests/commands/test_new.c
     tests/test_command.c
     tests/test_helpers.c
-    tests/test_string.c
     tests/test_project_generator.c
 )
 
