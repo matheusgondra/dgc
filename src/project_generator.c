@@ -157,9 +157,9 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
   println("");
   println(COLORIZE(COLOR_GREEN, "✨ Project successfully created!"));
   println("👉 Next steps:");
-  println("   cd %s", project_name_cstr);
-  println("   cmake --preset default");
-  println("   cmake --build --preset default");
+  println("     cd %s", project_name_cstr);
+  println("     dgc build");
+  println("     ./build/%s", project_name_cstr);
   println("");
 
   return true;
