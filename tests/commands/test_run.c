@@ -2,9 +2,9 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 
-#include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "commands/run.h"
 #include "helpers/test_helpers.h"
@@ -31,9 +31,7 @@ static char generated_project_name[64];
 static bool install_test_executable(void) {
   char build_directory[128];
   char executable_path[256];
-  int build_path_length = snprintf(
-    build_directory, sizeof(build_directory), "%s/build", generated_project_name
-  );
+  int build_path_length = snprintf(build_directory, sizeof(build_directory), "%s/build", generated_project_name);
   int executable_path_length = snprintf(
 #ifdef _WIN32
     executable_path, sizeof(executable_path), "%s/%s.exe", build_directory, generated_project_name
@@ -41,9 +39,10 @@ static bool install_test_executable(void) {
     executable_path, sizeof(executable_path), "%s/%s", build_directory, generated_project_name
 #endif
   );
-  if (build_path_length < 0 || (size_t)build_path_length >= sizeof(build_directory) ||
-      executable_path_length < 0 || (size_t)executable_path_length >= sizeof(executable_path) ||
-      TEST_MKDIR(build_directory) != 0) {
+  if (
+    build_path_length < 0 || (size_t)build_path_length >= sizeof(build_directory) || executable_path_length < 0 ||
+    (size_t)executable_path_length >= sizeof(executable_path) || TEST_MKDIR(build_directory) != 0
+  ) {
     return false;
   }
 
@@ -90,9 +89,7 @@ static bool install_test_executable(void) {
 static bool remove_test_executable(void) {
   char build_directory[128];
   char executable_path[256];
-  int build_path_length = snprintf(
-    build_directory, sizeof(build_directory), "%s/build", generated_project_name
-  );
+  int build_path_length = snprintf(build_directory, sizeof(build_directory), "%s/build", generated_project_name);
   int executable_path_length = snprintf(
 #ifdef _WIN32
     executable_path, sizeof(executable_path), "%s/%s.exe", build_directory, generated_project_name
@@ -100,8 +97,10 @@ static bool remove_test_executable(void) {
     executable_path, sizeof(executable_path), "%s/%s", build_directory, generated_project_name
 #endif
   );
-  if (build_path_length < 0 || (size_t)build_path_length >= sizeof(build_directory) ||
-      executable_path_length < 0 || (size_t)executable_path_length >= sizeof(executable_path)) {
+  if (
+    build_path_length < 0 || (size_t)build_path_length >= sizeof(build_directory) || executable_path_length < 0 ||
+    (size_t)executable_path_length >= sizeof(executable_path)
+  ) {
     return false;
   }
 
@@ -190,9 +189,7 @@ void cleanup_run_command_test_files(void) {
     TEST_FAIL_MESSAGE("Could not create the run-command test project name");
   }
 
-  TEST_ASSERT_TRUE_MESSAGE(
-    remove_test_executable(), "Could not remove run-command test executable"
-  );
+  TEST_ASSERT_TRUE_MESSAGE(remove_test_executable(), "Could not remove run-command test executable");
   TEST_ASSERT_TRUE_MESSAGE(
     test_project_cleanup(generated_project_name), "Could not remove run-command test project files"
   );

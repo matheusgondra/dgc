@@ -124,8 +124,8 @@ static int execute_program(char *path, run_argument_t *arguments) {
 
 static bool parse_run_options(int argc, char *argv[], bool *help_requested) {
   static const struct option long_opts[] = {
-    { "help", no_argument, nullptr, 'h' },
-    { nullptr, 0, nullptr, 0 }
+    { "help",  no_argument, nullptr, 'h' },
+    { nullptr, 0,           nullptr, 0   }
   };
 
   *help_requested = false;
