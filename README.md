@@ -34,17 +34,17 @@ Make sure you have the following tools installed on your system:
 ```bash
 git clone https://github.com/matheusgondra/dgc.git
 cd dgc
-cmake --preset default
+cmake --preset gcc
 ```
 
 ### 2. Build the Binary
 ```bash
-cmake --build --preset default
+cmake --build --preset gcc
 ```
 
 ### Available CMake Presets
 
-The project provides presets for the default configuration and explicit GCC or Clang builds:
+The project provides Debug and Release presets for GCC and Clang. The `base` preset is hidden and shares common settings; use one of the following presets:
 
 | Preset | Compiler | Configure command | Build command |
 | --- | --- | --- | --- |

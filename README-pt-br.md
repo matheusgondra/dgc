@@ -44,7 +44,7 @@ cmake --build --preset gcc
 
 ### Presets CMake Disponíveis
 
-O projeto fornece presets para a configuração padrão e para compilações explícitas com GCC ou Clang:
+O projeto fornece presets Debug e Release para GCC e Clang. O preset `base` é oculto e compartilha as configurações comuns; use um dos seguintes presets:
 
 | Preset | Compilador | Comando de configuração | Comando de compilação |
 | --- | --- | --- | --- |
