@@ -82,13 +82,14 @@ Build the project from its root directory. The default preset is `gcc`; use `--p
 dgc build
 dgc build --preset clang
 dgc run
+dgc run -- argument1 argument2
 ```
 
 ### Commands
 - `new [options] <project_name>`: Create a new C23 project.
 - `add <dependency>`: Adds a dependency to the project via vcpkg and configures `CMakeLists.txt`.
 - `build [--preset gcc|clang]`: Configure and build the project using CMake.
-- `run`: Run the compiled project executable.
+- `run [-- arguments...]`: Run the compiled project executable, forwarding the provided arguments. Use `--` before arguments that start with `-`.
 
 ## License
 This project is open-source and available under the MIT License.
