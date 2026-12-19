@@ -159,7 +159,7 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
   println("👉 Next steps:");
   println("     cd %s", project_name_cstr);
   println("     dgc build");
-  println("     ./build/%s", project_name_cstr);
+  println("     dgc run");
   println("");
 
   return true;

@@ -81,12 +81,15 @@ Compile o projeto a partir da pasta raiz. O preset padrão é `gcc`; use `--pres
 ```bash
 dgc build
 dgc build --preset clang
+dgc run
+dgc run -- argumento1 argumento2
 ```
 
 ### Comandos
 - `new [opções] <nome_do_projeto>`: Cria um novo projeto em C23.
 - `add <dependencia>`: Adiciona a dependência via vcpkg no projeto e configura o CMakeList.txt
 - `build [--preset gcc|clang]`: Configura e compila o projeto usando o CMake.
+- `run [-- argumentos...]`: Executa o binário compilado do projeto, repassando os argumentos informados. Use `--` antes dos argumentos que começam com `-`.
 
 ## Licença
 Este projeto é de código aberto e está disponível sob a Licença MIT.

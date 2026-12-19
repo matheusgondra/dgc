@@ -34,13 +34,7 @@ cmake --build --preset default
 
 ## Running the Executable
 
-After a successful build, you can run the binary directly from the build directory:
-
-- **Linux / macOS:**
-  ```bash
-  ./build/$NAME$
-  ```
-- **Windows (PowerShell):**
-  ```powershell
-  .\build\Debug\$NAME$.exe
-  ```
+After a successful build, run the executable from the project root with:
+```bash
+dgc run
+```

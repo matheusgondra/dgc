@@ -3,9 +3,10 @@
 #include "commands/add.h"
 #include "commands/build.h"
 #include "commands/new.h"
+#include "commands/run.h"
 #include "dgc/string.h"
 
-constexpr size_t COMMAND_COUNT = 3;
+constexpr size_t COMMAND_COUNT = 4;
 
 static Command commands[COMMAND_COUNT];
 static bool commands_initialized = false;
@@ -35,6 +36,13 @@ static void ensure_commands_initialized() {
     .usage = string_from("[--preset gcc|clang]"),
     .handler = handle_build_command,
     .help_handler = print_build_command_help,
+  };
+  commands[3] = (Command){
+    .name = string_from("run"),
+    .description = string_from("Run the compiled project executable"),
+    .usage = string_from("[options] [--] [<args>...]"),
+    .handler = handle_run_command,
+    .help_handler = print_run_command_help,
   };
 
   commands_initialized = true;
