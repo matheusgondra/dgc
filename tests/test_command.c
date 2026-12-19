@@ -49,7 +49,7 @@ static void test_command_find_returns_run_command(void) {
   TEST_ASSERT_NOT_NULL(command);
   TEST_ASSERT_EQUAL_STRING("run", command->name.chars);
   TEST_ASSERT_EQUAL_STRING("Run the compiled project executable", command->description.chars);
-  TEST_ASSERT_EQUAL_STRING("[options]", command->usage.chars);
+  TEST_ASSERT_EQUAL_STRING("[options] [--] [<args>...]", command->usage.chars);
   TEST_ASSERT_TRUE(command->handler != nullptr);
   TEST_ASSERT_TRUE(command->help_handler != nullptr);
 }

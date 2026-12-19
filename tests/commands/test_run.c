@@ -1,3 +1,7 @@
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
@@ -17,6 +21,7 @@
 #define TEST_RMDIR(path) _rmdir(path)
 #else
 #include <sys/stat.h>
+#include <unistd.h>
 #define TEST_MKDIR(path) mkdir(path, 0700)
 #define TEST_RMDIR(path) rmdir(path)
 #endif
@@ -154,12 +159,30 @@ static void test_run_command_executes_project_and_returns_its_status(void) {
   TEST_ASSERT_EQUAL_INT(23, status);
 }
 
+static void test_run_command_forwards_arguments_to_project(void) {
+  char *arguments_argv[] = { "run", "first argument", "second", nullptr };
+  char *options_argv[] = { "run", "--", "--literal", "argument with spaces", nullptr };
+  int status = EXIT_FAILURE;
+
+  bool generated = test_create_test_project(generated_project_name);
+  TEST_ASSERT_TRUE(generated);
+  TEST_ASSERT_TRUE(install_test_executable());
+
+  bool invoked = invoke_run_in_project(3, arguments_argv, &status);
+
+  TEST_ASSERT_TRUE(invoked);
+  TEST_ASSERT_EQUAL_INT(43, status);
+
+  invoked = invoke_run_in_project(4, options_argv, &status);
+
+  TEST_ASSERT_TRUE(invoked);
+  TEST_ASSERT_EQUAL_INT(42, status);
+}
+
 static void test_run_command_rejects_invalid_arguments(void) {
   char *unknown_option_argv[] = { "run", "--unknown", nullptr };
-  char *unexpected_argument_argv[] = { "run", "argument", nullptr };
 
   TEST_ASSERT_EQUAL_INT(EXIT_FAILURE, handle_run_command(2, unknown_option_argv));
-  TEST_ASSERT_EQUAL_INT(EXIT_FAILURE, handle_run_command(2, unexpected_argument_argv));
 }
 
 void cleanup_run_command_test_files(void) {
@@ -179,5 +202,6 @@ void run_run_command_tests(void) {
   RUN_TEST(test_run_command_help_option);
   RUN_TEST(test_run_command_reports_missing_executable);
   RUN_TEST(test_run_command_executes_project_and_returns_its_status);
+  RUN_TEST(test_run_command_forwards_arguments_to_project);
   RUN_TEST(test_run_command_rejects_invalid_arguments);
 }
