@@ -40,7 +40,7 @@ static void ensure_commands_initialized() {
   commands[3] = (Command){
     .name = string_from("run"),
     .description = string_from("Run the compiled project executable"),
-    .usage = string_from("[options]"),
+    .usage = string_from("[options] [--] [<args>...]"),
     .handler = handle_run_command,
     .help_handler = print_run_command_help,
   };

@@ -25,6 +25,12 @@
 
 #define RUN_PATH_BUFFER_SIZE 4096
 
+#ifdef _WIN32
+typedef const char *run_argument_t;
+#else
+typedef char *run_argument_t;
+#endif
+
 static bool is_path_separator(char character) {
 #ifdef _WIN32
   return character == '/' || character == '\\';
@@ -65,9 +71,8 @@ static bool get_project_name(char *project_name, size_t buffer_size) {
   return true;
 }
 
-static int execute_program(char *path) {
+static int execute_program(char *path, run_argument_t *arguments) {
 #ifdef _WIN32
-  const char *arguments[] = { path, nullptr };
   intptr_t status = _spawnv(_P_WAIT, path, arguments);
   if (status == -1) {
     perror("Error: Could not execute the compiled program");
@@ -88,7 +93,6 @@ static int execute_program(char *path) {
   }
 
   if (child == 0) {
-    char *const arguments[] = { path, nullptr };
     execv(path, arguments);
     perror("Error: Could not execute the compiled program");
     _exit(EXIT_FAILURE);
@@ -141,11 +145,6 @@ static bool parse_run_options(int argc, char *argv[], bool *help_requested) {
     }
   }
 
-  if (optind != argc) {
-    fprintf(stderr, "Error: Unexpected argument for run command.\n");
-    return false;
-  }
-
   return true;
 }
 
@@ -193,7 +192,21 @@ int handle_run_command(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  return execute_program(executable_path);
+  size_t argument_count = (size_t)(argc - optind);
+  run_argument_t *program_arguments = calloc(argument_count + 2, sizeof(*program_arguments));
+  if (!program_arguments) {
+    fprintf(stderr, "Error: Could not allocate arguments for the compiled program.\n");
+    return EXIT_FAILURE;
+  }
+
+  program_arguments[0] = executable_path;
+  for (size_t i = 0; i < argument_count; ++i) {
+    program_arguments[i + 1] = argv[(size_t)optind + i];
+  }
+
+  int status = execute_program(executable_path, program_arguments);
+  free(program_arguments);
+  return status;
 }
 
 void print_run_command_help() {
@@ -214,4 +227,5 @@ void print_run_command_help() {
   println("");
   println(BOLD("Examples:"));
   println("  %s run", PROJECT_NAME);
+  println("  %s run -- argument1 argument2", PROJECT_NAME);
 }
