@@ -15,10 +15,10 @@ O `dgc` é uma ferramenta de linha de comando (CLI) moderna e leve escrita em **
 
 ## Funcionalidades Futuras
 
-- [x] Opção para gerar um projeto sem a API de strings `string_t`.
+- [X] Opção para gerar um projeto sem a API de strings `string_t`.
 - [ ] Opção para gerar um projeto com uma API de servidor HTTP.
-- [ ] Compilar projetos usando o `dgc`.
-- [ ] Adicionar dependências do vcpkg usando o `dgc`.
+- [X] Compilar projetos usando o `dgc`.
+- [X] Adicionar dependências do vcpkg usando o `dgc`.
 
 ## Pré-requisitos
 
@@ -46,14 +46,12 @@ cmake --build --preset gcc
 
 O projeto fornece presets Debug e Release para GCC e Clang. O preset `base` é oculto e compartilha as configurações comuns; use um dos seguintes presets:
 
-| Preset | Compilador | Tipo de build | Comando de configuração | Comando de compilação |
-| --- | --- | --- | --- | --- |
-| `gcc` | GCC | Debug | `cmake --preset gcc` | `cmake --build --preset gcc` |
-| `gcc-release` | GCC | Release | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
-| `clang` | Clang | Debug | `cmake --preset clang` | `cmake --build --preset clang` |
-| `clang-release` | Clang | Release | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
-
-Os builds Debug usam `build/`; os builds Release usam `build/release/`.
+| Preset | Compilador | Comando de configuração | Comando de compilação |
+| --- | --- | --- | --- |
+| `gcc` | GCC | `cmake --preset gcc` | `cmake --build --preset gcc` |
+| `gcc-release` | GCC | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
+| `clang` | Clang | `cmake --preset clang` | `cmake --build --preset clang` |
+| `clang-release` | Clang | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
 
 ### 3. Instalar Globalmente (Opcional)
 Para disponibilizar o `dgc` globalmente no `PATH` do seu sistema:
@@ -63,9 +61,9 @@ sudo cmake --install build
 
 ## Como Usar
 
-Gere um novo projeto C23 usando o subcomando `new`:
+Gere um novo projeto C23 usando o comando `new`:
 ```bash
-dgc new [OPÇÕES] <nome_do_projeto>
+dgc new [opções] <nome_do_projeto>
 ```
 
 Exemplo:
@@ -73,17 +71,25 @@ Exemplo:
 dgc new meu_projeto_c23
 ```
 
+Adicione dependências com o comando `add`, como o [cURL](https://curl.se/), a partir da pasta raiz do projeto gerado:
+```bash
+cd meu_projeto_c23
+dgc add curl
+```
+
+Compile o projeto a partir da pasta raiz. O preset padrão é `gcc`; use `--preset clang` para selecionar o Clang:
+```bash
+dgc build
+dgc build --preset clang
+dgc run
+dgc run -- argumento1 argumento2
+```
+
 ### Comandos
-- `new [OPÇÕES] <nome_do_projeto>`: Cria um novo projeto em C23.
-
-### Opções do Comando `new`
-- `-f`, `--force`: Permite usar um diretório de projeto já existente.
-- `--string`: Inclui a API de strings `string_t` (por padrão, os projetos são gerados sem ela).
-- `-h`, `--help`: Exibe a mensagem de ajuda do comando `new` e sai.
-
-### Opções Globais
-- `-h`, `--help`: Exibe a mensagem de ajuda geral e sai.
-- `-v`, `--version`: Exibe as informações de versão e sai.
+- `new [opções] <nome_do_projeto>`: Cria um novo projeto em C23.
+- `add <dependencia>`: Adiciona a dependência via vcpkg no projeto e configura o CMakeList.txt
+- `build [--preset gcc|clang]`: Configura e compila o projeto usando o CMake.
+- `run [-- argumentos...]`: Executa o binário compilado do projeto, repassando os argumentos informados. Use `--` antes dos argumentos que começam com `-`.
 
 ## Licença
 Este projeto é de código aberto e está disponível sob a Licença MIT.

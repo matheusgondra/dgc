@@ -4,15 +4,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-const string_t STRING_EMPTY = {.chars = "", .length = 0};
+const string_t STRING_EMPTY = { .chars = "", .length = 0 };
 
 static bool is_null_string(const string_t *string) {
   return !string || !string->chars;
 }
 
 static bool is_empty_string(const string_t *string) {
-  return is_null_string(string) || string->length == 0 ||
-         string->chars == STRING_EMPTY.chars;
+  return is_null_string(string) || string->length == 0 || string->chars == STRING_EMPTY.chars;
 }
 
 string_t string_from(const char *chars) {
@@ -37,6 +36,15 @@ string_t string_from_n(const char *chars, uint32_t length) {
     return STRING_EMPTY;
   }
 
+  size_t chars_length = strlen(chars);
+  if (chars_length == 0 || length > UINT32_MAX) {
+    return STRING_EMPTY;
+  }
+
+  if (length > chars_length) {
+    length = (uint32_t)chars_length;
+  }
+
   char *buffer = malloc(length + 1);
   if (!buffer) {
     return STRING_EMPTY;
@@ -45,7 +53,7 @@ string_t string_from_n(const char *chars, uint32_t length) {
   memcpy(buffer, chars, length);
   buffer[length] = '\0';
 
-  return (string_t){.chars = buffer, .length = length};
+  return (string_t){ .chars = buffer, .length = length };
 }
 
 string_t string_clone(const string_t *string) {
@@ -138,11 +146,14 @@ void string_println(const string_t *string) {
 }
 
 void string_free(string_t *string) {
-  if (is_null_string(string) || string->chars == STRING_EMPTY.chars) {
+  if (!string) {
     return;
   }
 
-  free(string->chars);
+  if (string->chars && string->chars != STRING_EMPTY.chars) {
+    free(string->chars);
+  }
+
   string->chars = nullptr;
   string->length = 0;
 }

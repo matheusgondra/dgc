@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 typedef struct {
-    char *chars;
-    uint32_t length;
+  char *chars;
+  uint32_t length;
 } string_t;
 
 extern const string_t STRING_EMPTY;

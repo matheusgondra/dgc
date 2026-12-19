@@ -1,0 +1,22 @@
+Language: C
+BasedOnStyle: Chromium
+
+IndentWidth: 2
+ContinuationIndentWidth: 2
+ColumnLimit: 120
+PointerAlignment: Right
+
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowAllArgumentsOnNextLine: true
+AlignAfterOpenBracket: BlockIndent
+AlignArrayOfStructures: Left
+BreakBeforeBraces: Attach
+BinPackArguments: false
+BinPackParameters: false
+Cpp11BracedListStyle: false
+SpaceBeforeCpp11BracedList: false
+SpacesInContainerLiterals: true

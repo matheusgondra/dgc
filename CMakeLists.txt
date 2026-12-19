@@ -18,16 +18,18 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Build the reusable project-generation logic as a library.
 add_library(${PROJECT_NAME}_core STATIC
     src/project_generator.c
+    src/utils.c
     src/templates.c
     src/command.c
+    src/commands/add.c
+    src/commands/build.c
     src/commands/new.c
+    src/commands/run.c
     src/dgc/string.c
 )
 
 # Build the command-line application.
-add_executable(${PROJECT_NAME}
-    src/main.c
-)
+add_executable(${PROJECT_NAME} src/main.c)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_core)
 
@@ -53,6 +55,7 @@ foreach(target IN ITEMS ${PROJECT_NAME}_core ${PROJECT_NAME})
     target_compile_options(${target} PRIVATE
         -Wall
         -Wextra
+        -Wsign-conversion
         -Werror
     )
 endforeach()
@@ -71,6 +74,85 @@ if(DGC_ENABLE_SANITIZERS)
         -fsanitize=address,undefined
     )
 endif()
+
+# [Tests]
+include(FetchContent)
+
+set(FETCHCONTENT_QUIET OFF)
+
+FetchContent_Declare(
+    unity
+    GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git
+    GIT_TAG v2.7.0
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(unity)
+
+enable_testing()
+
+add_executable(dgc_tests
+    tests/main.c
+    tests/test_cli.c
+    tests/dgc/test_string.c
+    tests/commands/test_add.c
+    tests/commands/test_build.c
+    tests/commands/test_new.c
+    tests/commands/test_run.c
+    tests/test_command.c
+    tests/test_helpers.c
+    tests/test_project_generator.c
+)
+
+add_executable(dgc_test_cmake tests/fake_cmake.c)
+set_target_properties(dgc_test_cmake PROPERTIES OUTPUT_NAME cmake)
+target_compile_features(dgc_test_cmake PRIVATE c_std_23)
+target_compile_options(dgc_test_cmake PRIVATE
+    -Wall
+    -Wextra
+    -Wsign-conversion
+    -Werror
+)
+
+add_executable(dgc_test_run_program tests/fake_run_program.c)
+
+target_compile_features(dgc_tests PRIVATE c_std_23)
+set_target_properties(dgc_tests PROPERTIES
+    C_STANDARD 23
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+target_include_directories(dgc_tests PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/suites"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests"
+)
+
+target_compile_definitions(dgc_tests PRIVATE
+    DGC_TEST_CMAKE_DIR="$<TARGET_FILE_DIR:dgc_test_cmake>"
+    DGC_TEST_RUN_PROGRAM="$<TARGET_FILE:dgc_test_run_program>"
+)
+
+add_dependencies(dgc_tests dgc_test_cmake dgc_test_run_program)
+
+target_link_libraries(dgc_tests PRIVATE
+    ${PROJECT_NAME}_core
+    unity
+)
+
+target_compile_options(dgc_tests PRIVATE
+    -Wall
+    -Wextra
+    -Wsign-conversion
+    -Werror
+)
+
+add_test(
+    NAME dgc_unit_tests
+    COMMAND dgc_tests
+)
+# [End Tests]
 
 include(GNUInstallDirs)
 install(TARGETS ${PROJECT_NAME}

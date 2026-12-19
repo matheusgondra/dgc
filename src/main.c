@@ -1,10 +1,10 @@
+#include <getopt.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "colors.h"
 #include "command.h"
 #include "dgc/string.h"
 #include "utils.h"
-#include <getopt.h>
-#include <stdio.h>
-#include <stdlib.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -30,7 +30,7 @@ int main(int argc, char *argv[]) {
   }
 #endif
   if (argc < 2) {
-    print_help();
+    print_logo();
     return finish_main(EXIT_FAILURE);
   }
 
@@ -51,9 +51,10 @@ int main(int argc, char *argv[]) {
   }
 
   static const struct option long_opts[] = {
-      {"help", no_argument, nullptr, 'h'},
-      {"version", no_argument, nullptr, 'v'},
-      {nullptr, 0, nullptr, 0}};
+    { "help",    no_argument, nullptr, 'h' },
+    { "version", no_argument, nullptr, 'v' },
+    { nullptr,   0,           nullptr, 0   }
+  };
 
   optind = 1;
   opterr = 0;
@@ -62,16 +63,16 @@ int main(int argc, char *argv[]) {
   opt = getopt_long(argc, argv, "+hv", long_opts, nullptr);
   if (opt != -1) {
     switch (opt) {
-    case 'h':
-      print_help();
-      return finish_main(EXIT_SUCCESS);
-    case 'v':
-      print_version();
-      return finish_main(EXIT_SUCCESS);
-    default:
-      fprintf(stderr, "Error: Unknown global option.\n\n");
-      print_help();
-      return finish_main(EXIT_FAILURE);
+      case 'h':
+        print_help();
+        return finish_main(EXIT_SUCCESS);
+      case 'v':
+        print_version();
+        return finish_main(EXIT_SUCCESS);
+      default:
+        fprintf(stderr, "Error: Unknown global option.\n\n");
+        print_help();
+        return finish_main(EXIT_FAILURE);
     }
   }
 
@@ -83,8 +84,8 @@ static void print_help() {
   size_t count = 0;
   const Command *commands = command_all(&count);
 
-  println(BOLD("Usage:") " %s <command> [OPTIONS]", PROJECT_NAME);
-  println(BOLD("       ") "%s [GLOBAL_OPTIONS]", PROJECT_NAME);
+  println(BOLD("Usage:") " %s <command> [options]", PROJECT_NAME);
+  println(BOLD("       ") "%s [global_options]", PROJECT_NAME);
   println("");
   println(BOLD("Commands:"));
   for (size_t i = 0; i < count; ++i) {
@@ -93,19 +94,14 @@ static void print_help() {
     const char *usage = string_to_cstr(&command->usage);
     const char *description = string_to_cstr(&command->description);
 
-    println("  " COLORIZE(COLOR_CYAN, "%-14s") " %-28s %s", name, usage,
-            description);
+    println("  " COLORIZE(COLOR_CYAN, "%-14s") " %-28s %s", name, usage, description);
   }
   println("");
   println(BOLD("Global Options:"));
-  println("  " COLORIZE(
-      COLOR_CYAN, "-h, --help") "     Display this help message and exit");
-  println("  " COLORIZE(
-      COLOR_CYAN,
-      "-v, --version") "  Display the version information and exit");
+  println("  " COLORIZE(COLOR_CYAN, "-h, --help") "     Display this help message and exit");
+  println("  " COLORIZE(COLOR_CYAN, "-v, --version") "  Display the version information and exit");
 }
 
 static void print_version() {
-  println(BOLD("%s") " version " COLORIZE(COLOR_GREEN, "%s"), PROJECT_NAME,
-          PROJECT_VERSION);
+  println(BOLD("%s") " version " COLORIZE(COLOR_GREEN, "%s"), PROJECT_NAME, PROJECT_VERSION);
 }

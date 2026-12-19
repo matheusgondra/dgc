@@ -14,7 +14,9 @@ typedef enum {
   PROJECT_TEMPLATE_README
 } ProjectTemplate;
 
-[[nodiscard]] bool write_template_file(const string_t *out_path,
-                                       ProjectTemplate template_id,
-                                       const string_t *project_name,
-                                       bool with_string_api);
+[[nodiscard]] bool write_template_file(
+  const string_t *out_path,
+  ProjectTemplate template_id,
+  const string_t *project_name,
+  bool with_string_api
+);

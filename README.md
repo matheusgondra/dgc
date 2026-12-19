@@ -15,10 +15,10 @@
 
 ## Planned Features
 
-- [x] Option to generate a project without the `string_t` string API.
+- [X] Option to generate a project without the `string_t` string API.
 - [ ] Option to generate a project with an HTTP server API.
-- [ ] Build projects using `dgc`.
-- [ ] Add vcpkg dependencies using `dgc`.
+- [X] Build projects using `dgc`.
+- [X] Add vcpkg dependencies using `dgc`.
 
 ## Prerequisites
 
@@ -46,14 +46,12 @@ cmake --build --preset gcc
 
 The project provides Debug and Release presets for GCC and Clang. The `base` preset is hidden and shares common settings; use one of the following presets:
 
-| Preset | Compiler | Build type | Configure command | Build command |
-| --- | --- | --- | --- | --- |
-| `gcc` | GCC | Debug | `cmake --preset gcc` | `cmake --build --preset gcc` |
-| `gcc-release` | GCC | Release | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
-| `clang` | Clang | Debug | `cmake --preset clang` | `cmake --build --preset clang` |
-| `clang-release` | Clang | Release | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
-
-Debug builds use `build/`; Release builds use `build/release/`.
+| Preset | Compiler | Configure command | Build command |
+| --- | --- | --- | --- |
+| `gcc` | GCC | `cmake --preset gcc` | `cmake --build --preset gcc` |
+| `gcc-release` | GCC | `cmake --preset gcc-release` | `cmake --build --preset gcc-release` |
+| `clang` | Clang | `cmake --preset clang` | `cmake --build --preset clang` |
+| `clang-release` | Clang | `cmake --preset clang-release` | `cmake --build --preset clang-release` |
 
 ### 3. Install Globally (Optional)
 To make `dgc` available globally in your system's `PATH`:
@@ -63,9 +61,9 @@ sudo cmake --install build
 
 ## Usage
 
-Generate a new C23 project using the `new` subcommand:
+Generate a new C23 project using the `new` command:
 ```bash
-dgc new [OPTIONS] <project_name>
+dgc new [options] <project_name>
 ```
 
 Example:
@@ -73,17 +71,25 @@ Example:
 dgc new my_awesome_project
 ```
 
+Add dependencies using the `add` command, such as [cURL](https://curl.se/), from the root directory of the generated project:
+```bash
+cd my_awesome_project
+dgc add curl
+```
+
+Build the project from its root directory. The default preset is `gcc`; use `--preset clang` to select Clang:
+```bash
+dgc build
+dgc build --preset clang
+dgc run
+dgc run -- argument1 argument2
+```
+
 ### Commands
-- `new [OPTIONS] <project_name>`: Create a new C23 project.
-
-### `new` Command Options
-- `-f`, `--force`: Allow an existing project directory.
-- `--string`: Include the `string_t` string API (projects are generated without it by default).
-- `-h`, `--help`: Display help for the `new` command and exit.
-
-### Global Options
-- `-h`, `--help`: Display global help and exit.
-- `-v`, `--version`: Output version information and exit.
+- `new [options] <project_name>`: Create a new C23 project.
+- `add <dependency>`: Adds a dependency to the project via vcpkg and configures `CMakeLists.txt`.
+- `build [--preset gcc|clang]`: Configure and build the project using CMake.
+- `run [-- arguments...]`: Run the compiled project executable, forwarding the provided arguments. Use `--` before arguments that start with `-`.
 
 ## License
 This project is open-source and available under the MIT License.
