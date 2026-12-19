@@ -6,6 +6,7 @@
 #include <errno.h>
 #include <getopt.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,10 +72,78 @@ static bool get_project_name(char *project_name, size_t buffer_size) {
   return true;
 }
 
+#ifdef _WIN32
+static char *quote_windows_argument(const char *argument) {
+  size_t argument_length = strlen(argument);
+  if (argument_length > (SIZE_MAX - 3) / 2) {
+    return nullptr;
+  }
+
+  char *quoted_argument = malloc(argument_length * 2 + 3);
+  if (!quoted_argument) {
+    return nullptr;
+  }
+
+  char *output = quoted_argument;
+  *output++ = '"';
+  size_t backslash_count = 0;
+  for (const char *character = argument; *character != '\0'; ++character) {
+    if (*character == '\\') {
+      ++backslash_count;
+      continue;
+    }
+
+    size_t escaped_backslashes = *character == '"' ? backslash_count * 2 + 1 : backslash_count;
+    for (size_t i = 0; i < escaped_backslashes; ++i) {
+      *output++ = '\\';
+    }
+    *output++ = *character;
+    backslash_count = 0;
+  }
+
+  for (size_t i = 0; i < backslash_count * 2; ++i) {
+    *output++ = '\\';
+  }
+  *output++ = '"';
+  *output = '\0';
+  return quoted_argument;
+}
+#endif
+
 static int execute_program(char *path, run_argument_t *arguments) {
 #ifdef _WIN32
-  intptr_t status = _spawnv(_P_WAIT, path, arguments);
+  size_t argument_count = 0;
+  while (arguments[argument_count]) {
+    ++argument_count;
+  }
+
+  run_argument_t *quoted_arguments = calloc(argument_count + 1, sizeof(*quoted_arguments));
+  if (!quoted_arguments) {
+    fprintf(stderr, "Error: Could not allocate arguments for the compiled program.\n");
+    return EXIT_FAILURE;
+  }
+
+  for (size_t i = 0; i < argument_count; ++i) {
+    quoted_arguments[i] = quote_windows_argument(arguments[i]);
+    if (!quoted_arguments[i]) {
+      for (size_t j = 0; j < i; ++j) {
+        free((void *)quoted_arguments[j]);
+      }
+      free(quoted_arguments);
+      fprintf(stderr, "Error: Could not prepare arguments for the compiled program.\n");
+      return EXIT_FAILURE;
+    }
+  }
+
+  intptr_t status = _spawnv(_P_WAIT, path, quoted_arguments);
+  int spawn_error = errno;
+  for (size_t i = 0; i < argument_count; ++i) {
+    free((void *)quoted_arguments[i]);
+  }
+  free(quoted_arguments);
+
   if (status == -1) {
+    errno = spawn_error;
     perror("Error: Could not execute the compiled program");
     return EXIT_FAILURE;
   }
