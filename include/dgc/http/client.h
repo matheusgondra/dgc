@@ -20,7 +20,8 @@ typedef enum : uint8_t {
     HTTP_METHOD_POST,
     HTTP_METHOD_PUT,
     HTTP_METHOD_PATCH,
-    HTTP_METHOD_DELETE
+    HTTP_METHOD_DELETE,
+    HTTP_METHOD_QUERY
 } http_method_t;
 
 typedef struct {
