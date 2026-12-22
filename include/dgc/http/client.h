@@ -28,4 +28,7 @@ void http_client_free(http_client_t *client);
 [[nodiscard]]
 http_error_t http_client_get(http_client_t *client, const char *url, http_response_t *response);
 
+[[nodiscard]]
+http_error_t http_client_post(http_client_t *client, const char *url, const char *body, http_response_t *response);
+
 void http_response_free(http_response_t *response);

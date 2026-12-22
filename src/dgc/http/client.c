@@ -45,6 +45,25 @@ static size_t header_write_callback(void *contents, size_t size, size_t nmemb, v
   return total_size;
 }
 
+static void set_common_options(http_client_t *client, http_response_t *response) {
+  curl_easy_setopt(client->curl, CURLOPT_USERAGENT, "dgc/" PROJECT_VERSION);
+  curl_easy_setopt(client->curl, CURLOPT_WRITEFUNCTION, body_write_callback);
+  curl_easy_setopt(client->curl, CURLOPT_WRITEDATA, response);
+  curl_easy_setopt(client->curl, CURLOPT_HEADERFUNCTION, header_write_callback);
+  curl_easy_setopt(client->curl, CURLOPT_HEADERDATA, response);
+}
+
+static uint16_t get_status_code(http_client_t *client) {
+  if (!client || !client->curl) {
+    return 0;
+  }
+
+  long status_code = 0;
+  curl_easy_getinfo(client->curl, CURLINFO_RESPONSE_CODE, &status_code);
+
+  return (uint16_t)status_code;
+}
+
 http_error_t http_client_new(http_client_t **client) {
   if (!client) {
     return HTTP_ERR_INVALID_ARG;
@@ -93,14 +112,11 @@ http_error_t http_client_get(http_client_t *client, const char *url, http_respon
 
   curl_easy_reset(client->curl);
 
-  curl_easy_setopt(client->curl, CURLOPT_USERAGENT, "dgc/" PROJECT_VERSION);
+  set_common_options(client, response);
+
   curl_easy_setopt(client->curl, CURLOPT_URL, url);
   curl_easy_setopt(client->curl, CURLOPT_FOLLOWLOCATION, 1L);
   curl_easy_setopt(client->curl, CURLOPT_HTTPGET, 1L);
-  curl_easy_setopt(client->curl, CURLOPT_WRITEFUNCTION, body_write_callback);
-  curl_easy_setopt(client->curl, CURLOPT_WRITEDATA, response);
-  curl_easy_setopt(client->curl, CURLOPT_HEADERFUNCTION, header_write_callback);
-  curl_easy_setopt(client->curl, CURLOPT_HEADERDATA, response);
 
   CURLcode res = curl_easy_perform(client->curl);
   if (res != CURLE_OK) {
@@ -110,10 +126,37 @@ http_error_t http_client_get(http_client_t *client, const char *url, http_respon
     return HTTP_ERR_NETWORK;
   }
 
-  long status_code = 0;
-  curl_easy_getinfo(client->curl, CURLINFO_RESPONSE_CODE, &status_code);
+  response->status_code = get_status_code(client);
 
-  response->status_code = (uint16_t)status_code;
+  return HTTP_OK;
+}
+
+[[nodiscard]]
+http_error_t http_client_post(http_client_t *client, const char *url, const char *body, http_response_t *response) {
+  if (!client || !url || !body || !response) {
+    return HTTP_ERR_INVALID_ARG;
+  }
+
+  *response = (http_response_t){};
+
+  curl_easy_reset(client->curl);
+
+  set_common_options(client, response);
+
+  curl_easy_setopt(client->curl, CURLOPT_URL, url);
+  curl_easy_setopt(client->curl, CURLOPT_FOLLOWLOCATION, 1L);
+  curl_easy_setopt(client->curl, CURLOPT_POST, 1L);
+  curl_easy_setopt(client->curl, CURLOPT_POSTFIELDS, body);
+
+  CURLcode res = curl_easy_perform(client->curl);
+  if (res != CURLE_OK) {
+    free(response->body);
+    free(response->headers);
+    *response = (http_response_t){};
+    return HTTP_ERR_NETWORK;
+  }
+
+  response->status_code = get_status_code(client);
 
   return HTTP_OK;
 }
