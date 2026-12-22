@@ -1,0 +1,129 @@
+#include "dgc/http/client.h"
+#include <curl/curl.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct http_client {
+  CURL *curl;
+} http_client_t;
+
+static size_t body_write_callback(void *contents, size_t size, size_t nmemb, void *userp) {
+  size_t total_size = size * nmemb;
+  http_response_t *response = (http_response_t *)userp;
+
+  const size_t FAILURE = 0;
+
+  auto body = (char *)realloc(response->body, response->body_length + total_size + 1);
+  if (!body) {
+    return FAILURE;
+  }
+  response->body = body;
+
+  memcpy(response->body + response->body_length, contents, total_size);
+  response->body_length += total_size;
+  response->body[response->body_length] = '\0';
+
+  return total_size;
+}
+
+static size_t header_write_callback(void *contents, size_t size, size_t nmemb, void *userp) {
+  size_t total_size = size * nmemb;
+  http_response_t *response = (http_response_t *)userp;
+
+  const size_t FAILURE = 0;
+
+  auto headers = (char *)realloc(response->headers, response->headers_length + total_size + 1);
+  if (!headers) {
+    return FAILURE;
+  }
+  response->headers = headers;
+
+  memcpy(response->headers + response->headers_length, contents, total_size);
+  response->headers_length += total_size;
+  response->headers[response->headers_length] = '\0';
+
+  return total_size;
+}
+
+http_error_t http_client_new(http_client_t **client) {
+  if (!client) {
+    return HTTP_ERR_INVALID_ARG;
+  }
+
+  auto instance = (http_client_t *)malloc(sizeof(http_client_t));
+  if (!instance) {
+    return HTTP_ERR_ALLOC;
+  }
+
+  instance->curl = curl_easy_init();
+  if (!instance->curl) {
+    free(instance);
+    return HTTP_ERR_INIT;
+  }
+
+  *client = instance;
+
+  return HTTP_OK;
+}
+
+void http_client_free(http_client_t *client) {
+  if (!client) {
+    return;
+  }
+
+  if (!client->curl) {
+    free(client);
+    return;
+  }
+
+  curl_easy_cleanup(client->curl);
+
+  client->curl = nullptr;
+
+  free(client);
+}
+
+[[nodiscard]]
+http_error_t http_client_get(http_client_t *client, const char *url, http_response_t *response) {
+  if (!client || !url || !response) {
+    return HTTP_ERR_INVALID_ARG;
+  }
+
+  *response = (http_response_t){};
+
+  curl_easy_reset(client->curl);
+
+  curl_easy_setopt(client->curl, CURLOPT_USERAGENT, "dgc/" PROJECT_VERSION);
+  curl_easy_setopt(client->curl, CURLOPT_URL, url);
+  curl_easy_setopt(client->curl, CURLOPT_FOLLOWLOCATION, 1L);
+  curl_easy_setopt(client->curl, CURLOPT_HTTPGET, 1L);
+  curl_easy_setopt(client->curl, CURLOPT_WRITEFUNCTION, body_write_callback);
+  curl_easy_setopt(client->curl, CURLOPT_WRITEDATA, response);
+  curl_easy_setopt(client->curl, CURLOPT_HEADERFUNCTION, header_write_callback);
+  curl_easy_setopt(client->curl, CURLOPT_HEADERDATA, response);
+
+  CURLcode res = curl_easy_perform(client->curl);
+  if (res != CURLE_OK) {
+    free(response->body);
+    free(response->headers);
+    *response = (http_response_t){};
+    return HTTP_ERR_NETWORK;
+  }
+
+  long status_code = 0;
+  curl_easy_getinfo(client->curl, CURLINFO_RESPONSE_CODE, &status_code);
+
+  response->status_code = (uint16_t)status_code;
+
+  return HTTP_OK;
+}
+
+void http_response_free(http_response_t *response) {
+  if (!response) {
+    return;
+  }
+
+  free(response->body);
+  free(response->headers);
+  *response = (http_response_t){};
+}
