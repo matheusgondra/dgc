@@ -1,5 +1,6 @@
 #include "dgc/http/client.h"
 #include <curl/curl.h>
+#include <curl/easy.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,7 +12,7 @@ static size_t body_write_callback(void *contents, size_t size, size_t nmemb, voi
   size_t total_size = size * nmemb;
   http_response_t *response = (http_response_t *)userp;
 
-  const size_t FAILURE = 0;
+  constexpr size_t FAILURE = 0;
 
   auto body = (char *)realloc(response->body, response->body_length + total_size + 1);
   if (!body) {
@@ -30,7 +31,7 @@ static size_t header_write_callback(void *contents, size_t size, size_t nmemb, v
   size_t total_size = size * nmemb;
   http_response_t *response = (http_response_t *)userp;
 
-  const size_t FAILURE = 0;
+  constexpr size_t FAILURE = 0;
 
   auto headers = (char *)realloc(response->headers, response->headers_length + total_size + 1);
   if (!headers) {
@@ -45,8 +46,29 @@ static size_t header_write_callback(void *contents, size_t size, size_t nmemb, v
   return total_size;
 }
 
-static void set_common_options(http_client_t *client, http_response_t *response) {
+static http_error_t map_curl_error(CURLcode code) {
+  switch (code) {
+    case CURLE_OK:
+      return HTTP_OK;
+    case CURLE_OPERATION_TIMEDOUT:
+      return HTTP_ERR_TIMEOUT;
+    case CURLE_OUT_OF_MEMORY:
+    case CURLE_WRITE_ERROR:
+      return HTTP_ERR_ALLOC;
+    case CURLE_COULDNT_RESOLVE_HOST:
+    case CURLE_COULDNT_CONNECT:
+    case CURLE_SEND_ERROR:
+    case CURLE_RECV_ERROR:
+      return HTTP_ERR_NETWORK;
+    default:
+      return HTTP_ERR_UNKNOWN;
+  }
+}
+
+static void set_common_options(http_client_t *client, const http_request_t *request, http_response_t *response) {
   curl_easy_setopt(client->curl, CURLOPT_USERAGENT, "dgc/" PROJECT_VERSION);
+  curl_easy_setopt(client->curl, CURLOPT_FOLLOWLOCATION, 1L);
+  curl_easy_setopt(client->curl, CURLOPT_URL, request->url);
   curl_easy_setopt(client->curl, CURLOPT_WRITEFUNCTION, body_write_callback);
   curl_easy_setopt(client->curl, CURLOPT_WRITEDATA, response);
   curl_easy_setopt(client->curl, CURLOPT_HEADERFUNCTION, header_write_callback);
@@ -103,57 +125,35 @@ void http_client_free(http_client_t *client) {
 }
 
 [[nodiscard]]
-http_error_t http_client_get(http_client_t *client, const char *url, http_response_t *response) {
-  if (!client || !url || !response) {
+http_error_t http_client_send(http_client_t *client, const http_request_t *request, http_response_t *response) {
+  if (!client || !request || !response) {
     return HTTP_ERR_INVALID_ARG;
   }
 
   *response = (http_response_t){};
 
   curl_easy_reset(client->curl);
+  set_common_options(client, request, response);
 
-  set_common_options(client, response);
-
-  curl_easy_setopt(client->curl, CURLOPT_URL, url);
-  curl_easy_setopt(client->curl, CURLOPT_FOLLOWLOCATION, 1L);
-  curl_easy_setopt(client->curl, CURLOPT_HTTPGET, 1L);
+  switch (request->method) {
+    case HTTP_METHOD_GET:
+      curl_easy_setopt(client->curl, CURLOPT_HTTPGET, 1L);
+      break;
+    case HTTP_METHOD_POST:
+      curl_easy_setopt(client->curl, CURLOPT_POST, 1L);
+      auto body = request->body ? request->body : "";
+      curl_easy_setopt(client->curl, CURLOPT_POSTFIELDS, body);
+      break;
+    default:
+      return HTTP_ERR_METHOD_NOT_SUPPORTED;
+  }
 
   CURLcode res = curl_easy_perform(client->curl);
   if (res != CURLE_OK) {
     free(response->body);
     free(response->headers);
     *response = (http_response_t){};
-    return HTTP_ERR_NETWORK;
-  }
-
-  response->status_code = get_status_code(client);
-
-  return HTTP_OK;
-}
-
-[[nodiscard]]
-http_error_t http_client_post(http_client_t *client, const char *url, const char *body, http_response_t *response) {
-  if (!client || !url || !body || !response) {
-    return HTTP_ERR_INVALID_ARG;
-  }
-
-  *response = (http_response_t){};
-
-  curl_easy_reset(client->curl);
-
-  set_common_options(client, response);
-
-  curl_easy_setopt(client->curl, CURLOPT_URL, url);
-  curl_easy_setopt(client->curl, CURLOPT_FOLLOWLOCATION, 1L);
-  curl_easy_setopt(client->curl, CURLOPT_POST, 1L);
-  curl_easy_setopt(client->curl, CURLOPT_POSTFIELDS, body);
-
-  CURLcode res = curl_easy_perform(client->curl);
-  if (res != CURLE_OK) {
-    free(response->body);
-    free(response->headers);
-    *response = (http_response_t){};
-    return HTTP_ERR_NETWORK;
+    return map_curl_error(res);
   }
 
   response->status_code = get_status_code(client);
