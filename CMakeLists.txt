@@ -15,6 +15,8 @@ endif()
 # Generate compile_commands.json so clangd and other tools can read compile flags.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+find_package(CURL REQUIRED)
+
 # Build the reusable project-generation logic as a library.
 add_library(${PROJECT_NAME}_core STATIC
     src/project_generator.c
@@ -26,7 +28,9 @@ add_library(${PROJECT_NAME}_core STATIC
     src/commands/new.c
     src/commands/run.c
     src/dgc/string.c
+    src/dgc/http/client.c
 )
+target_link_libraries(${PROJECT_NAME}_core PRIVATE CURL::libcurl)
 
 # Build the command-line application.
 add_executable(${PROJECT_NAME} src/main.c)
