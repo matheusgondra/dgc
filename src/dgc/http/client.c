@@ -73,6 +73,10 @@ static void set_common_options(http_client_t *client, const http_request_t *requ
   curl_easy_setopt(client->curl, CURLOPT_WRITEDATA, response);
   curl_easy_setopt(client->curl, CURLOPT_HEADERFUNCTION, header_write_callback);
   curl_easy_setopt(client->curl, CURLOPT_HEADERDATA, response);
+
+  if (request->verbose) {
+    curl_easy_setopt(client->curl, CURLOPT_VERBOSE, 1L);
+  }
 }
 
 static uint16_t get_status_code(http_client_t *client) {

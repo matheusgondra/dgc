@@ -44,6 +44,7 @@ typedef struct {
     const char *content_type;
     const http_header_t *headers;
     size_t headers_count;
+    bool verbose;
 } http_request_t;
 
 http_error_t http_client_new(http_client_t **client);
