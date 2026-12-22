@@ -42,3 +42,6 @@ void http_client_free(http_client_t *client);
 http_error_t http_client_send(http_client_t *client, const http_request_t *request, http_response_t *response);
 
 void http_response_free(http_response_t *response);
+
+[[nodiscard]]
+const char *http_error_to_string(http_error_t error);

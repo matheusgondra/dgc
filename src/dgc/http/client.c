@@ -170,3 +170,27 @@ void http_response_free(http_response_t *response) {
   free(response->headers);
   *response = (http_response_t){};
 }
+
+[[nodiscard]]
+const char *http_error_to_string(http_error_t error) {
+  switch (error) {
+    case HTTP_OK:
+      return "[HTTP_OK] Operation completed successfully";
+    case HTTP_ERR_INIT:
+      return "[HTTP_ERR_INIT] Failed to initialize the HTTP client";
+    case HTTP_ERR_ALLOC:
+      return "[HTTP_ERR_ALLOC] Failed to allocate memory";
+    case HTTP_ERR_NETWORK:
+      return "[HTTP_ERR_NETWORK] Network error occurred";
+    case HTTP_ERR_TIMEOUT:
+      return "[HTTP_ERR_TIMEOUT] Request timed out";
+    case HTTP_ERR_INVALID_ARG:
+      return "[HTTP_ERR_INVALID_ARG] Invalid argument provided";
+    case HTTP_ERR_METHOD_NOT_SUPPORTED:
+      return "[HTTP_ERR_METHOD_NOT_SUPPORTED] HTTP method not supported";
+    case HTTP_ERR_UNKNOWN:
+      return "[HTTP_ERR_UNKNOWN] Unknown error occurred";
+    default:
+      return "[Error] Unknown error code";
+  }
+}
