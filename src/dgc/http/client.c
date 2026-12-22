@@ -223,6 +223,9 @@ http_error_t http_client_send(http_client_t *client, const http_request_t *reque
       curl_easy_setopt(client->curl, CURLOPT_POSTFIELDS, body);
       break;
     }
+    case HTTP_METHOD_DELETE:
+      curl_easy_setopt(client->curl, CURLOPT_CUSTOMREQUEST, "DELETE");
+      break;
     default:
       curl_slist_free_all(headers);
       return HTTP_ERR_METHOD_NOT_SUPPORTED;
