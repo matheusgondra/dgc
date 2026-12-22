@@ -21,6 +21,11 @@ typedef enum : uint8_t {
 } http_method_t;
 
 typedef struct {
+  const char *name;
+  const char *value;
+} http_header_t;
+
+typedef struct {
     uint16_t status_code;
     char *body;
     size_t body_length;
@@ -33,6 +38,8 @@ typedef struct {
     const char *url;
     const char *body;
     const char *content_type;
+    const http_header_t *headers;
+    size_t headers_count;
 } http_request_t;
 
 http_error_t http_client_new(http_client_t **client);

@@ -12,7 +12,7 @@ static size_t body_write_callback(void *contents, size_t size, size_t nmemb, voi
   size_t total_size = size * nmemb;
   http_response_t *response = (http_response_t *)userp;
 
-  constexpr size_t FAILURE = 0;
+  const size_t FAILURE = 0;
 
   auto body = (char *)realloc(response->body, response->body_length + total_size + 1);
   if (!body) {
@@ -31,7 +31,7 @@ static size_t header_write_callback(void *contents, size_t size, size_t nmemb, v
   size_t total_size = size * nmemb;
   http_response_t *response = (http_response_t *)userp;
 
-  constexpr size_t FAILURE = 0;
+  const size_t FAILURE = 0;
 
   auto headers = (char *)realloc(response->headers, response->headers_length + total_size + 1);
   if (!headers) {
@@ -86,6 +86,62 @@ static uint16_t get_status_code(http_client_t *client) {
   return (uint16_t)status_code;
 }
 
+static http_error_t append_header(struct curl_slist **list, const char *name, const char *value) {
+  if (!name || !value) {
+    return HTTP_ERR_INVALID_ARG;
+  }
+
+  int len = snprintf(nullptr, 0, "%s: %s", name, value);
+  if (len < 0) {
+    return HTTP_ERR_INVALID_ARG;
+  }
+
+  char *line = (char *)malloc((size_t)len + 1);
+  if (!line) {
+    return HTTP_ERR_ALLOC;
+  }
+
+  snprintf(line, (size_t)len + 1, "%s: %s", name, value);
+
+  struct curl_slist *updated = curl_slist_append(*list, line);
+  free(line);
+
+  if (!updated) {
+    return HTTP_ERR_ALLOC;
+  }
+
+  *list = updated;
+  return HTTP_OK;
+}
+
+static http_error_t build_headers(const http_request_t *request, struct curl_slist **out_headers) {
+  struct curl_slist *list = nullptr;
+
+  if (request->content_type) {
+    http_error_t err = append_header(&list, "Content-Type", request->content_type);
+    if (err != HTTP_OK) {
+      curl_slist_free_all(list);
+      return err;
+    }
+  }
+
+  if (request->headers_count > 0 && !request->headers) {
+    curl_slist_free_all(list);
+    return HTTP_ERR_INVALID_ARG;
+  }
+
+  for (size_t i = 0; i < request->headers_count; ++i) {
+    http_error_t err = append_header(&list, request->headers[i].name, request->headers[i].value);
+    if (err != HTTP_OK) {
+      curl_slist_free_all(list);
+      return err;
+    }
+  }
+
+  *out_headers = list;
+  return HTTP_OK;
+}
+
 http_error_t http_client_new(http_client_t **client) {
   if (!client) {
     return HTTP_ERR_INVALID_ARG;
@@ -126,7 +182,7 @@ void http_client_free(http_client_t *client) {
 
 [[nodiscard]]
 http_error_t http_client_send(http_client_t *client, const http_request_t *request, http_response_t *response) {
-  if (!client || !request || !response) {
+  if (!client || !request || !request->url || !response) {
     return HTTP_ERR_INVALID_ARG;
   }
 
@@ -135,20 +191,34 @@ http_error_t http_client_send(http_client_t *client, const http_request_t *reque
   curl_easy_reset(client->curl);
   set_common_options(client, request, response);
 
+  struct curl_slist *headers = nullptr;
+  http_error_t header_err = build_headers(request, &headers);
+  if (header_err != HTTP_OK) {
+    return header_err;
+  }
+
+  if (headers) {
+    curl_easy_setopt(client->curl, CURLOPT_HTTPHEADER, headers);
+  }
+
   switch (request->method) {
     case HTTP_METHOD_GET:
       curl_easy_setopt(client->curl, CURLOPT_HTTPGET, 1L);
       break;
-    case HTTP_METHOD_POST:
+    case HTTP_METHOD_POST: {
       curl_easy_setopt(client->curl, CURLOPT_POST, 1L);
       auto body = request->body ? request->body : "";
       curl_easy_setopt(client->curl, CURLOPT_POSTFIELDS, body);
       break;
+    }
     default:
+      curl_slist_free_all(headers);
       return HTTP_ERR_METHOD_NOT_SUPPORTED;
   }
 
   CURLcode res = curl_easy_perform(client->curl);
+  curl_slist_free_all(headers);
+
   if (res != CURLE_OK) {
     free(response->body);
     free(response->headers);
