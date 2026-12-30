@@ -11,10 +11,18 @@
 
 typedef struct {
   string_t project_name;
+  bool help_requested;
   ProjectOptions project_options;
 } NewOptions;
 
-static bool parse_new_options(int argc, char *argv[], NewOptions *opts, bool *help_requested) {
+void new_options_free(NewOptions *opts) {
+  if (opts) {
+    string_free(&opts->project_name);
+    *opts = (NewOptions){};
+  }
+}
+
+static bool parse_new_options(int argc, char *argv[], NewOptions *opts) {
   constexpr uint32_t OPTION_STRING = 1000;
 
   static const struct option long_opts[] = {
@@ -24,12 +32,14 @@ static bool parse_new_options(int argc, char *argv[], NewOptions *opts, bool *he
     { nullptr,  0,           nullptr, 0             }
   };
 
-  *opts = (NewOptions){.project_name = STRING_EMPTY,
-                       .project_options = {
-                           .force = false,
-                           .with_string_api = false,
-                       }};
-  *help_requested = false;
+  *opts = (NewOptions){
+    .project_name = STRING_EMPTY,
+    .help_requested = false,
+    .project_options = {
+        .force = false,
+        .with_string_api = false,
+    },
+  };
 
   optind = 1;
   opterr = 0;
@@ -38,9 +48,8 @@ static bool parse_new_options(int argc, char *argv[], NewOptions *opts, bool *he
   while ((opt = getopt_long(argc, argv, "+hf", long_opts, nullptr)) != -1) {
     switch (opt) {
       case 'h':
-        *help_requested = true;
+        opts->help_requested = true;
         return true;
-
       case 'f':
         opts->project_options.force = true;
         break;
@@ -64,22 +73,17 @@ static bool parse_new_options(int argc, char *argv[], NewOptions *opts, bool *he
 }
 
 int handle_new_command(int argc, char *argv[]) {
-  NewOptions opts = {.project_name = STRING_EMPTY,
-                     .project_options = {
-                         .force = false,
-                         .with_string_api = false,
-                     }};
-  bool help_requested = false;
+  NewOptions opts = {};
 
-  bool result = parse_new_options(argc, argv, &opts, &help_requested);
+  bool result = parse_new_options(argc, argv, &opts);
   if (!result) {
-    string_free(&opts.project_name);
+    new_options_free(&opts);
     print_new_command_help();
     return EXIT_FAILURE;
   }
 
-  if (help_requested) {
-    string_free(&opts.project_name);
+  if (opts.help_requested) {
+    new_options_free(&opts);
     print_new_command_help();
     return EXIT_SUCCESS;
   }
@@ -91,7 +95,8 @@ int handle_new_command(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  string_free(&opts.project_name);
+  new_options_free(&opts);
+
   return EXIT_SUCCESS;
 }
 
