@@ -22,6 +22,11 @@ typedef struct {
   const char *display_name;
 } Dependency;
 
+typedef struct {
+  bool help_requested;
+  const Dependency *dependency;
+} AddOptions;
+
 static const Dependency dependencies[] = {
   {
    .name = "curl",
@@ -335,33 +340,46 @@ static bool add_dependency(const Dependency *dependency) {
   return true;
 }
 
-int handle_add_command(int argc, char *argv[]) {
-  bool is_flag_help = argc == 2 && argv && argv[1] && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0);
-  if (argc == 2 && is_flag_help) {
-    print_add_command_help();
-    return EXIT_SUCCESS;
+static bool parse_add_options(int argc, char *argv[], AddOptions *opts) {
+  *opts = (AddOptions){
+    .help_requested = false,
+    .dependency = nullptr,
+  };
+
+  if (!argv || argc < 1) {
+    fprintf(stderr, "Error: Invalid arguments for add command.\n");
+    return false;
   }
 
-  if (argc != 2 || !argv || !argv[1]) {
+  if (argc != 2 && !argv[1]) {
     fprintf(stderr, "Error: Expected exactly one dependency.\n");
-    return EXIT_FAILURE;
+    return false;
   }
 
-  const Dependency *dependency = nullptr;
-  const size_t dependency_count = countof(dependencies);
   for (size_t i = 0; i < dependency_count; i++) {
     if (strcmp(argv[1], dependencies[i].name) == 0) {
-      dependency = &dependencies[i];
+      opts->dependency = &dependencies[i];
       break;
     }
   }
 
-  if (!dependency) {
-    fprintf(stderr, "Error: Unsupported dependency \"%s\".\n", argv[1]);
+  fprintf(stderr, "Error: Unsupported dependency \"%s\".\n", argv[1]);
+  return false;
+}
+
+int handle_add_command(int argc, char *argv[]) {
+  AddOptions opts = {};
+
+  if (!parse_add_options(argc, argv, &opts)) {
     return EXIT_FAILURE;
   }
 
-  return add_dependency(dependency) ? EXIT_SUCCESS : EXIT_FAILURE;
+  if (opts.help_requested) {
+    print_add_command_help();
+    return EXIT_SUCCESS;
+  }
+
+  return add_dependency(opts.dependency) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 void print_add_command_help() {
