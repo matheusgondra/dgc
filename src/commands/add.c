@@ -351,7 +351,12 @@ static bool parse_add_options(int argc, char *argv[], AddOptions *opts) {
     return false;
   }
 
-  if (argc != 2 && !argv[1]) {
+  if (argc == 2 && argv[1] && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
+    opts->help_requested = true;
+    return true;
+  }
+
+  if (argc != 2 || !argv[1]) {
     fprintf(stderr, "Error: Expected exactly one dependency.\n");
     return false;
   }
@@ -359,7 +364,7 @@ static bool parse_add_options(int argc, char *argv[], AddOptions *opts) {
   for (size_t i = 0; i < dependency_count; i++) {
     if (strcmp(argv[1], dependencies[i].name) == 0) {
       opts->dependency = &dependencies[i];
-      break;
+      return true;
     }
   }
 
