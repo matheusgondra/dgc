@@ -3,7 +3,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "colors.h"
+#include "dgc/string.h"
 #include "templates.h"
 #include "utils.h"
 
@@ -26,6 +28,34 @@ typedef struct {
   ProjectTemplate template_id;
   bool requires_string_api;
 } ProjectFile;
+
+[[nodiscard]]
+static bool is_safe_project_name(const string_t *name) {
+  if (string_is_empty(name)) {
+    return false;
+  }
+
+  static const char *forbidden_chars = "()\"'#$`;{}\\";
+
+  constexpr unsigned char ASCII_FIRST_PRINTABLE = 0x20;
+  constexpr unsigned char ASCII_DEL = 0x7F;
+
+  size_t length = string_length(name);
+
+  for (size_t i = 0; i < length; i++) {
+    unsigned char c = (unsigned char)name->chars[i];
+
+    if (c < ASCII_FIRST_PRINTABLE || c == ASCII_DEL) {
+      return false;
+    }
+
+    if (strchr(forbidden_chars, c)) {
+      return false;
+    }
+  }
+
+  return true;
+}
 
 [[nodiscard]]
 static string_t path_join(const string_t *dir, const string_t *file) {
@@ -78,7 +108,12 @@ bool generate_project(const string_t *project_name, ProjectOptions options) {
     return false;
   }
 
-  const char *project_name_cstr = string_to_cstr(project_name);
+  if (!is_safe_project_name(project_name)) {
+    fprintf(stderr, "Error: Project name is invalid.\n");
+    return false;
+  }
+
+  const char *project_name_cstr = project_name->chars;
 
   println("");
   println(BOLD("🚀 Generating C23 project: %s"), project_name_cstr);

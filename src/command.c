@@ -2,12 +2,12 @@
 #include <string.h>
 #include "commands/add.h"
 #include "commands/build.h"
+#include "commands/completion.h"
 #include "commands/new.h"
 #include "commands/run.h"
 #include "dgc/string.h"
 
-constexpr size_t COMMAND_COUNT = 4;
-
+constexpr size_t COMMAND_COUNT = 5;
 static Command commands[COMMAND_COUNT];
 static bool commands_initialized = false;
 
@@ -43,6 +43,13 @@ static void ensure_commands_initialized() {
     .usage = string_from("[options] [--] [<args>...]"),
     .handler = handle_run_command,
     .help_handler = print_run_command_help,
+  };
+  commands[4] = (Command){
+    .name = string_from("completion"),
+    .description = string_from("Generate shell completion scripts"),
+    .usage = string_from("bash"),
+    .handler = handle_completion_command,
+    .help_handler = print_completion_command_help,
   };
 
   commands_initialized = true;

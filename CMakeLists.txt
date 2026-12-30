@@ -25,6 +25,7 @@ add_library(${PROJECT_NAME}_core STATIC
     src/commands/build.c
     src/commands/new.c
     src/commands/run.c
+    src/commands/completion.c
     src/dgc/string.c
 )
 

@@ -54,6 +54,19 @@ static void test_command_find_returns_run_command(void) {
   TEST_ASSERT_TRUE(command->help_handler != nullptr);
 }
 
+static void test_command_find_returns_completion_command(void) {
+  string_t name = string_from("completion");
+  const Command *command = command_find(&name);
+  string_free(&name);
+
+  TEST_ASSERT_NOT_NULL(command);
+  TEST_ASSERT_EQUAL_STRING("completion", command->name.chars);
+  TEST_ASSERT_EQUAL_STRING("Generate shell completion scripts", command->description.chars);
+  TEST_ASSERT_EQUAL_STRING("bash", command->usage.chars);
+  TEST_ASSERT_TRUE(command->handler != nullptr);
+  TEST_ASSERT_TRUE(command->help_handler != nullptr);
+}
+
 static void test_command_find_rejects_empty_or_unknown_names(void) {
   string_t unknown_name = string_from("missing");
   string_t empty_name = string_from("");
@@ -76,19 +89,19 @@ static void test_command_all_returns_registry(void) {
   const Command *commands_without_count = command_all(nullptr);
 
   TEST_ASSERT_NOT_NULL(commands);
-  TEST_ASSERT_EQUAL_size_t(4u, count);
+  TEST_ASSERT_EQUAL_size_t(5u, count);
+
   TEST_ASSERT_EQUAL_STRING("new", commands[0].name.chars);
   TEST_ASSERT_EQUAL_STRING("add", commands[1].name.chars);
   TEST_ASSERT_EQUAL_STRING("build", commands[2].name.chars);
   TEST_ASSERT_EQUAL_STRING("run", commands[3].name.chars);
-  TEST_ASSERT_TRUE(commands[0].handler != nullptr);
-  TEST_ASSERT_TRUE(commands[0].help_handler != nullptr);
-  TEST_ASSERT_TRUE(commands[1].handler != nullptr);
-  TEST_ASSERT_TRUE(commands[1].help_handler != nullptr);
-  TEST_ASSERT_TRUE(commands[2].handler != nullptr);
-  TEST_ASSERT_TRUE(commands[2].help_handler != nullptr);
-  TEST_ASSERT_TRUE(commands[3].handler != nullptr);
-  TEST_ASSERT_TRUE(commands[3].help_handler != nullptr);
+  TEST_ASSERT_EQUAL_STRING("completion", commands[4].name.chars);
+
+  for (size_t i = 0; i < count; i++) {
+    TEST_ASSERT_TRUE(commands[i].handler != nullptr);
+    TEST_ASSERT_TRUE(commands[i].help_handler != nullptr);
+  }
+
   TEST_ASSERT_EQUAL_PTR(commands, commands_without_count);
 }
 
@@ -113,6 +126,7 @@ void run_command_tests(void) {
   RUN_TEST(test_command_find_returns_add_command);
   RUN_TEST(test_command_find_returns_build_command);
   RUN_TEST(test_command_find_returns_run_command);
+  RUN_TEST(test_command_find_returns_completion_command);
   RUN_TEST(test_command_find_rejects_empty_or_unknown_names);
   RUN_TEST(test_command_all_returns_registry);
   RUN_TEST(test_command_shutdown_is_idempotent_and_reinitializes);

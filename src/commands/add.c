@@ -22,6 +22,11 @@ typedef struct {
   const char *display_name;
 } Dependency;
 
+typedef struct {
+  bool help_requested;
+  const Dependency *dependency;
+} AddOptions;
+
 static const Dependency dependencies[] = {
   {
    .name = "curl",
@@ -335,41 +340,60 @@ static bool add_dependency(const Dependency *dependency) {
   return true;
 }
 
+static bool parse_add_options(int argc, char *argv[], AddOptions *opts) {
+  *opts = (AddOptions){
+    .help_requested = false,
+    .dependency = nullptr,
+  };
+
+  if (!argv || argc < 1) {
+    fprintf(stderr, "Error: Invalid arguments for add command.\n");
+    return false;
+  }
+
+  if (argc == 2 && argv[1] && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
+    opts->help_requested = true;
+    return true;
+  }
+
+  if (argc != 2 || !argv[1]) {
+    fprintf(stderr, "Error: Expected exactly one dependency.\n");
+    return false;
+  }
+
+  for (size_t i = 0; i < dependency_count; i++) {
+    if (strcmp(argv[1], dependencies[i].name) == 0) {
+      opts->dependency = &dependencies[i];
+      return true;
+    }
+  }
+
+  fprintf(stderr, "Error: Unsupported dependency \"%s\".\n", argv[1]);
+  return false;
+}
+
 int handle_add_command(int argc, char *argv[]) {
-  bool is_flag_help = argc == 2 && argv && argv[1] && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0);
-  if (argc == 2 && is_flag_help) {
+  AddOptions opts = {};
+
+  if (!parse_add_options(argc, argv, &opts)) {
+    return EXIT_FAILURE;
+  }
+
+  if (opts.help_requested) {
     print_add_command_help();
     return EXIT_SUCCESS;
   }
 
-  if (argc != 2 || !argv || !argv[1]) {
-    fprintf(stderr, "Error: Expected exactly one dependency.\n");
-    return EXIT_FAILURE;
-  }
-
-  const Dependency *dependency = nullptr;
-  const size_t dependency_count = countof(dependencies);
-  for (size_t i = 0; i < dependency_count; i++) {
-    if (strcmp(argv[1], dependencies[i].name) == 0) {
-      dependency = &dependencies[i];
-      break;
-    }
-  }
-
-  if (!dependency) {
-    fprintf(stderr, "Error: Unsupported dependency \"%s\".\n", argv[1]);
-    return EXIT_FAILURE;
-  }
-
-  return add_dependency(dependency) ? EXIT_SUCCESS : EXIT_FAILURE;
+  return add_dependency(opts.dependency) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 void print_add_command_help() {
   string_t cmd_name = string_from("add");
   const Command *cmd = command_find(&cmd_name);
+  string_free(&cmd_name);
 
-  const char *usage = cmd ? string_to_cstr(&cmd->usage) : "";
-  const char *description = cmd ? string_to_cstr(&cmd->description) : "";
+  const char *usage = cmd ? cmd->usage.chars : "";
+  const char *description = cmd ? cmd->description.chars : "";
 
   println(BOLD("Usage:") " %s add %s", PROJECT_NAME, usage);
   println("");
