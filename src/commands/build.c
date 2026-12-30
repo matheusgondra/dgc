@@ -8,10 +8,33 @@
 #include "dgc/string.h"
 #include "utils.h"
 
+typedef enum { BUILD_PRESET_GCC, BUILD_PRESET_CLANG, BUILD_PRESET_UNKNOWN } BuildPreset;
+
 typedef struct {
-  const char *preset;
+  BuildPreset preset;
   bool help_requested;
 } BuildOptions;
+
+static BuildPreset build_preset(const char *preset_name) {
+  if (strcmp(preset_name, "gcc") == 0) {
+    return BUILD_PRESET_GCC;
+  } else if (strcmp(preset_name, "clang") == 0) {
+    return BUILD_PRESET_CLANG;
+  } else {
+    return BUILD_PRESET_UNKNOWN;
+  }
+}
+
+static const char *build_preset_name(BuildPreset preset) {
+  switch (preset) {
+    case BUILD_PRESET_GCC:
+      return "gcc";
+    case BUILD_PRESET_CLANG:
+      return "clang";
+    default:
+      return "unknown";
+  }
+}
 
 static bool parse_build_options(int argc, char *argv[], BuildOptions *opts) {
   constexpr int OPTION_PRESET = 1000;
@@ -22,7 +45,10 @@ static bool parse_build_options(int argc, char *argv[], BuildOptions *opts) {
     { nullptr,  0,                 nullptr, 0             }
   };
 
-  *opts = (BuildOptions){ .preset = "gcc", .help_requested = false };
+  *opts = (BuildOptions){
+    .preset = BUILD_PRESET_GCC,
+    .help_requested = false,
+  };
 
   optind = 1;
   opterr = 0;
@@ -35,15 +61,11 @@ static bool parse_build_options(int argc, char *argv[], BuildOptions *opts) {
         return true;
 
       case OPTION_PRESET:
-        bool is_gcc = strcmp(optarg, "gcc") == 0;
-        bool is_clang = strcmp(optarg, "clang") == 0;
-        bool is_valid_preset = is_gcc || is_clang;
-        if (!is_valid_preset) {
+        opts->preset = build_preset(optarg);
+        if (opts->preset == BUILD_PRESET_UNKNOWN) {
           fprintf(stderr, "Error: Unsupported build preset \"%s\". Use gcc or clang.\n", optarg);
           return false;
         }
-
-        opts->preset = optarg;
         break;
 
       default:
@@ -86,13 +108,14 @@ static bool validate_project_directory(void) {
 
 static bool run_cmake_configure(const BuildOptions *opts) {
   char command[64];
-  int command_length = snprintf(command, sizeof(command), "cmake --preset %s", opts->preset);
+  const char *preset_name = build_preset_name(opts->preset);
+  int command_length = snprintf(command, sizeof(command), "cmake --preset %s", preset_name);
   if (command_length < 0 || (size_t)command_length >= sizeof(command)) {
     fprintf(stderr, "Error: Could not prepare CMake commands.\n");
     return false;
   }
 
-  println("Configuring with the %s preset...", opts->preset);
+  println("Configuring with the %s preset...", preset_name);
   if (fflush(stdout) != 0) {
     fprintf(stderr, "Error: Could not flush output before CMake configuration.\n");
     return false;
@@ -109,13 +132,14 @@ static bool run_cmake_configure(const BuildOptions *opts) {
 
 static bool run_cmake_build(const BuildOptions *opts) {
   char command[64];
-  int command_length = snprintf(command, sizeof(command), "cmake --build --preset %s", opts->preset);
+  const char *preset_name = build_preset_name(opts->preset);
+  int command_length = snprintf(command, sizeof(command), "cmake --build --preset %s", preset_name);
   if (command_length < 0 || (size_t)command_length >= sizeof(command)) {
     fprintf(stderr, "Error: Could not prepare CMake commands.\n");
     return false;
   }
 
-  println("Building with the %s preset...", opts->preset);
+  println("Building with the %s preset...", preset_name);
   if (fflush(stdout) != 0) {
     fprintf(stderr, "Error: Could not flush output before CMake build.\n");
     return false;
@@ -131,7 +155,10 @@ static bool run_cmake_build(const BuildOptions *opts) {
 }
 
 int handle_build_command(int argc, char *argv[]) {
-  BuildOptions opts = { .preset = "gcc", .help_requested = false };
+  BuildOptions opts = {
+    .preset = BUILD_PRESET_GCC,
+    .help_requested = false,
+  };
 
   if (!argv || argc < 1 || !parse_build_options(argc, argv, &opts)) {
     return EXIT_FAILURE;

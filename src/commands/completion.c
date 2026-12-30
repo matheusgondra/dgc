@@ -23,9 +23,14 @@ static constexpr char template_bash_completion[] = {
   0
 };
 
-static bool parse_completion_options(int argc, char *argv[], CompletionOptions *opts) {
-  constexpr int OPTION_SHELL = 1000;
+static void completion_options_free(CompletionOptions *opts) {
+  if (opts) {
+    string_free(&opts->shell);
+    *opts = (CompletionOptions){};
+  }
+}
 
+static bool parse_completion_options(int argc, char *argv[], CompletionOptions *opts) {
   static const struct option long_opts[] = {
     { "help",  no_argument, nullptr, 'h' },
     { nullptr, 0,           nullptr, 0   },
@@ -41,9 +46,6 @@ static bool parse_completion_options(int argc, char *argv[], CompletionOptions *
       case 'h':
         opts->help_requested = true;
         return true;
-      case OPTION_SHELL:
-        opts->shell = string_from(optarg);
-        break;
       default:
         fprintf(stderr, "Error: Unknown option in completion command.\n");
         return false;
@@ -73,26 +75,26 @@ int handle_completion_command(int argc, char *argv[]) {
 
   bool result = parse_completion_options(argc, argv, &opts);
   if (!result) {
-    string_free(&opts.shell);
+    completion_options_free(&opts);
     return EXIT_FAILURE;
   }
 
   if (opts.help_requested) {
     print_completion_command_help();
-    string_free(&opts.shell);
+    completion_options_free(&opts);
     return EXIT_SUCCESS;
   }
 
   if (!is_valid_shell(&opts.shell)) {
     fprintf(stderr, "Error: Unsupported shell '%s'. Only 'bash' is supported.\n", opts.shell.chars);
-    string_free(&opts.shell);
+    completion_options_free(&opts);
     return EXIT_FAILURE;
   }
 
 #ifdef _WIN32
   if (_setmode(_fileno(stdout), _O_BINARY) == -1) {
     fprintf(stderr, "Error: Could not configure stdout for shell script output.\n");
-    string_free(&opts.shell);
+    completion_options_free(&opts);
     return EXIT_FAILURE;
   }
 #endif
@@ -103,11 +105,11 @@ int handle_completion_command(int argc, char *argv[]) {
 
   if (bytes_written != script_size || flush_status != 0) {
     fprintf(stderr, "Error: Could not write the Bash completion script.\n");
-    string_free(&opts.shell);
+    completion_options_free(&opts);
     return EXIT_FAILURE;
   }
 
-  string_free(&opts.shell);
+  completion_options_free(&opts);
   return EXIT_SUCCESS;
 }
 
