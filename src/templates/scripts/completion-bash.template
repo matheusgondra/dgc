@@ -1,0 +1,68 @@
+_dgc_completion() {
+  local current previous command
+  local index
+
+  COMPREPLY=()
+  current="${COMP_WORDS[COMP_CWORD]}"
+  previous=""
+  if (( COMP_CWORD > 0 )); then
+    previous="${COMP_WORDS[COMP_CWORD - 1]}"
+  fi
+
+  if (( COMP_CWORD == 1 )); then
+    COMPREPLY=( $(compgen -W "new add build run completion -h --help -v --version" -- "$current") )
+    return 0
+  fi
+
+  command="${COMP_WORDS[1]}"
+
+  if [[ "$command" == "run" ]]; then
+    for ((index = 2; index < COMP_CWORD; index++)); do
+      if [[ "${COMP_WORDS[index]}" == "--" ]]; then
+        return 0
+      fi
+    done
+  fi
+
+  case "$command" in
+    new)
+      if [[ "$current" == -* ]]; then
+        COMPREPLY=( $(compgen -W "-f --force --string -h --help" -- "$current") )
+      fi
+      ;;
+    add)
+      if (( COMP_CWORD == 2 )); then
+        if [[ "$current" == -* ]]; then
+          COMPREPLY=( $(compgen -W "-h --help" -- "$current") )
+        else
+          COMPREPLY=( $(compgen -W "curl sqlite postgres sdl cjson" -- "$current") )
+        fi
+      fi
+      ;;
+    build)
+      if [[ "$previous" == "--preset" ]]; then
+        COMPREPLY=( $(compgen -W "gcc clang" -- "$current") )
+      elif [[ "$current" == -* ]]; then
+        COMPREPLY=( $(compgen -W "--preset -h --help" -- "$current") )
+      fi
+      ;;
+    run)
+      if [[ "$current" == -* ]]; then
+        COMPREPLY=( $(compgen -W "-h --help --" -- "$current") )
+      fi
+      ;;
+    completion)
+      if (( COMP_CWORD == 2 )); then
+        if [[ "$current" == -* ]]; then
+          COMPREPLY=( $(compgen -W "-h --help" -- "$current") )
+        else
+          COMPREPLY=( $(compgen -W "bash" -- "$current") )
+        fi
+      fi
+      ;;
+  esac
+
+  return 0
+}
+
+complete -F _dgc_completion dgc

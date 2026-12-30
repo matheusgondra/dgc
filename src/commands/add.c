@@ -367,9 +367,10 @@ int handle_add_command(int argc, char *argv[]) {
 void print_add_command_help() {
   string_t cmd_name = string_from("add");
   const Command *cmd = command_find(&cmd_name);
+  string_free(&cmd_name);
 
-  const char *usage = cmd ? string_to_cstr(&cmd->usage) : "";
-  const char *description = cmd ? string_to_cstr(&cmd->description) : "";
+  const char *usage = cmd ? cmd->usage.chars : "";
+  const char *description = cmd ? cmd->description.chars : "";
 
   println(BOLD("Usage:") " %s add %s", PROJECT_NAME, usage);
   println("");

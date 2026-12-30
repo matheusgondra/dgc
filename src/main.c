@@ -90,9 +90,9 @@ static void print_help() {
   println(BOLD("Commands:"));
   for (size_t i = 0; i < count; ++i) {
     const Command *command = &commands[i];
-    const char *name = string_to_cstr(&command->name);
-    const char *usage = string_to_cstr(&command->usage);
-    const char *description = string_to_cstr(&command->description);
+    const char *name = command->name.chars;
+    const char *usage = command->usage.chars;
+    const char *description = command->description.chars;
 
     println("  " COLORIZE(COLOR_CYAN, "%-14s") " %-28s %s", name, usage, description);
   }

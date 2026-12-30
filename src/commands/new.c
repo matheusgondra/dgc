@@ -84,11 +84,9 @@ int handle_new_command(int argc, char *argv[]) {
     return EXIT_SUCCESS;
   }
 
-  const char *project_name_cstr = string_to_cstr(&opts.project_name);
-
   bool generated = generate_project(&opts.project_name, opts.project_options);
   if (!generated) {
-    fprintf(stderr, "Failed to generated project: %s\n", project_name_cstr);
+    fprintf(stderr, "Failed to generated project: %s\n", opts.project_name.chars);
     string_free(&opts.project_name);
     return EXIT_FAILURE;
   }
@@ -102,8 +100,8 @@ void print_new_command_help() {
   const Command *cmd = command_find(&cmd_name);
   string_free(&cmd_name);
 
-  const char *usage = cmd ? string_to_cstr(&cmd->usage) : "";
-  const char *description = cmd ? string_to_cstr(&cmd->description) : "";
+  const char *usage = cmd ? cmd->usage.chars : "";
+  const char *description = cmd ? cmd->description.chars : "";
 
   println(BOLD("Usage:") " %s new %s", PROJECT_NAME, usage);
   println("");

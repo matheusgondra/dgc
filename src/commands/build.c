@@ -162,8 +162,8 @@ void print_build_command_help() {
   const Command *cmd = command_find(&cmd_name);
   string_free(&cmd_name);
 
-  const char *usage = cmd ? string_to_cstr(&cmd->usage) : "";
-  const char *description = cmd ? string_to_cstr(&cmd->description) : "";
+  const char *usage = cmd ? cmd->usage.chars : "";
+  const char *description = cmd ? cmd->description.chars : "";
 
   println(BOLD("Usage:") " %s build %s", PROJECT_NAME, usage);
   println("");
